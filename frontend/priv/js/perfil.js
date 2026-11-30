@@ -30,7 +30,7 @@ async function cargarPerfil() {
         // Mostrar el botón al panel de administración solo si el usuario es admin
         const btnAdmin = document.getElementById('btnPanelAdmin');
         if (btnAdmin) {
-            btnAdmin.style.display = (usuario.rol === 'admin') ? 'inline-block' : 'none';
+            btnAdmin.style.display = (usuario.rol === 'admin' || usuario.rol === 'superadmin') ? 'inline-block' : 'none';
         }
     } catch (error) {
         console.error('Error al obtener el perfil:', error);

@@ -43,7 +43,13 @@ exports.login = async (req, res) => {
         if (!(await bcrypt.compare(password, usuario.password_hash))) {
             return res.status(401).json({ status: 'fail', message: 'Contraseña incorrecta' });
         }
-
+        //nueva verificacion si el usuario esta suspendido
+        if (usuario.suspendido) {
+            return res.status(403).json({
+                status: 'fail',
+                message: 'Tu cuenta se encuentra suspendida por seguridad. Comunícate con un administrador.'
+            });
+        }
         req.session.usuario = {
             id: usuario.id,
             nombre: usuario.nombre,
