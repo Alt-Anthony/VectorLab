@@ -4,8 +4,17 @@ const { buscarPorEmail, crearEstudiante } = require('../data/users');
 exports.registrarEstudiante = async (req, res) => {
     const { nombre, carrera, email, password } = req.body;
 
+    if (!nombre?.trim()) {
+        return res.status(400).json({ status: 'fail', message: 'El nombre es obligatorio' });
+    }
     if (!carrera?.trim()) {
         return res.status(400).json({ status: 'fail', message: 'La carrera es obligatoria' });
+    }
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+        return res.status(400).json({ status: 'fail', message: 'Ingresa un correo electrónico válido' });
+    }
+    if (!password || password.length < 8) {
+        return res.status(400).json({ status: 'fail', message: 'La contraseña debe tener al menos 8 caracteres' });
     }
 
     try {
@@ -34,7 +43,13 @@ exports.login = async (req, res) => {
         if (!(await bcrypt.compare(password, usuario.password_hash))) {
             return res.status(401).json({ status: 'fail', message: 'Contraseña incorrecta' });
         }
-
+        //nueva verificacion si el usuario esta suspendido
+        if (usuario.suspendido) {
+            return res.status(403).json({
+                status: 'fail',
+                message: 'Tu cuenta se encuentra suspendida por seguridad. Comunícate con un administrador.'
+            });
+        }
         req.session.usuario = {
             id: usuario.id,
             nombre: usuario.nombre,

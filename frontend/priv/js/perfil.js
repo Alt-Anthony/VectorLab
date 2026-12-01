@@ -13,6 +13,7 @@ async function cargarPerfil() {
         const usuario = response.data;
 
         // Renderizar datos en los elementos HTML del DOM
+        document.getElementById('usuarioId').textContent = usuario.id;
         document.getElementById('usuarioNombre').textContent = usuario.nombre;
         document.getElementById('usuarioCarrera').textContent = usuario.carrera;
         document.getElementById('usuarioEmail').textContent = usuario.email;
@@ -29,7 +30,7 @@ async function cargarPerfil() {
         // Mostrar el botón al panel de administración solo si el usuario es admin
         const btnAdmin = document.getElementById('btnPanelAdmin');
         if (btnAdmin) {
-            btnAdmin.style.display = (usuario.rol === 'admin') ? 'inline-block' : 'none';
+            btnAdmin.style.display = (usuario.rol === 'admin' || usuario.rol === 'superadmin') ? 'inline-block' : 'none';
         }
     } catch (error) {
         console.error('Error al obtener el perfil:', error);
