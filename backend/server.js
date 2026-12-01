@@ -106,8 +106,8 @@ app.use(express.static(path.join(frontendPath, 'pub/pages')));
 app.get('/', (req, res) => {
   res.redirect('/index.html');
 });
-inicializarBaseDeDatos().then(() => {
+//inicializarBaseDeDatos().then(() => {
   app.listen(PORT, () => {
     console.log(`Servidor en http://localhost:${PORT}`);
   });
-});
+//});
