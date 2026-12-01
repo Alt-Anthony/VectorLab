@@ -10,8 +10,6 @@ body.inicio {
 
 /* Barra superior */
 body.inicio .navbar { position: sticky; top: 0; z-index: 10; }
-.navbar .marca { display: flex; align-items: center; gap: 10px; }
-.navbar .marca .texto-marca span { color: var(--acento); }
 .navbar nav { display: flex; align-items: center; }
 .navbar nav a.boton-link { color: #fff; padding: 9px 16px; border-bottom: none; }
 

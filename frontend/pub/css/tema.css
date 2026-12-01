@@ -44,6 +44,24 @@ body {
   color: var(--acento);
 }
 
+.navbar .marca {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.navbar .marca span {
+  color: var(--acento);
+}
+
+.navbar .marca .texto-marca {
+  color: white;
+}
+
+.navbar .marca .texto-marca span {
+  color: var(--acento);
+}
+
 .navbar nav a {
   color: var(--texto-suave);
   text-decoration: none;
