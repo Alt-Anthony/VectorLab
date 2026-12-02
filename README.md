@@ -43,8 +43,8 @@ El objetivo principal no será simplemente proporcionar respuestas correctas, si
 | | Railway |
 
 
-# Modelo de Datos[^3]
-![Modelo Utilizado](informes/image.png)
+# Modelo de Datos (DIAGRAMA E-R)[^3]
+![Modelo Utilizado](informes/E-R.jpg)
 
 # Estructura del proyecto
 ```bash
