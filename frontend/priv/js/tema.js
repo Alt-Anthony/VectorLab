@@ -37,10 +37,60 @@ function crearEnlaceSolucion(pregunta) {
     return contenedor;
 }
 
-function crearAlternativas(alternativas) {
+// Guarda el intento en el servidor; el servidor dice si es correcto
+async function registrarIntento(preguntaId, letra) {
+    const res = await fetch('/api/panel/intentos', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ pregunta_id: preguntaId, respuesta: letra })
+    });
+    if (res.status === 401) {
+        window.location.href = '../../pub/pages/login.html';
+        throw new Error('Tu sesión expiró');
+    }
+    const respuesta = await res.json();
+    if (!res.ok) {
+        throw new Error(respuesta.message || 'No se pudo guardar el intento');
+    }
+    return respuesta.data;
+}
+
+function crearAlternativas(pregunta) {
     const lista = crearElemento('ul', 'alternativas');
-    lista.append(...alternativas.map((a) => crearElemento('li', '', `${a.letra}) ${a.texto}`)));
-    return lista;
+    const mensaje = crearElemento('p', 'intento-mensaje');
+    let ocupada = false;
+
+    pregunta.alternativas.forEach((a) => {
+        const item = crearElemento('li', 'elegible', `${a.letra}) ${a.texto}`);
+
+        item.addEventListener('click', async () => {
+            // No hace nada si ya se resolvió, si se está guardando o si esta opción ya falló
+            if (ocupada || lista.classList.contains('resuelta') || item.classList.contains('fallo')) return;
+            ocupada = true;
+
+            try {
+                const intento = await registrarIntento(pregunta.id, a.letra);
+                if (intento.es_correcta) {
+                    item.classList.add('acierto');
+                    lista.classList.add('resuelta');
+                    mensaje.className = 'intento-mensaje ok';
+                    mensaje.textContent = '¡Correcto! Tu intento quedó guardado.';
+                } else {
+                    item.classList.add('fallo');
+                    mensaje.className = 'intento-mensaje mal';
+                    mensaje.textContent = 'Incorrecto. Tu intento quedó guardado, prueba otra alternativa.';
+                }
+            } catch (error) {
+                mensaje.className = 'intento-mensaje mal';
+                mensaje.textContent = error.message;
+            }
+            ocupada = false;
+        });
+
+        lista.append(item);
+    });
+
+    return { lista, mensaje };
 }
 
 function crearRespuesta(pregunta) {
@@ -71,8 +121,9 @@ function crearTarjetaPregunta(pregunta, indice) {
     cabecera.append(crearElemento('h3', '', `Pregunta ${indice + 1}`), crearElemento('span', 'chip', pregunta.fuente));
 
     const texto = crearElemento('div');
-    texto.append(crearElemento('p', 'enunciado', pregunta.enunciado), crearAlternativas(pregunta.alternativas));
-
+    const { lista, mensaje } = crearAlternativas(pregunta);
+    texto.append(crearElemento('p', 'enunciado', pregunta.enunciado), lista, mensaje);
+    
     const cuerpo = crearElemento('div', pregunta.imagen ? 'pregunta-cuerpo con-imagen' : 'pregunta-cuerpo');
     if (pregunta.imagen) cuerpo.append(crearFigura(pregunta.imagen));
     cuerpo.append(texto);

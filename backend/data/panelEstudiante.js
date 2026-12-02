@@ -56,3 +56,11 @@ exports.registrarIntento = async (usuarioId, preguntaId, respuesta, esCorrecta) 
 exports.actualizarPasswordHash = async (id, passwordHash) => {
     await pool.query('UPDATE usuarios SET password_hash = $1 WHERE id = $2', [passwordHash, id]);
 };
+// Devuelve la alternativa elegida (para saber si es correcta) o undefined si no existe
+exports.buscarAlternativa = async (preguntaId, letra) => {
+    const res = await pool.query(
+        'SELECT es_correcta FROM alternativas WHERE pregunta_id = $1 AND letra = $2',
+        [preguntaId, letra]
+    );
+    return res.rows[0];
+};

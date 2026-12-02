@@ -44,6 +44,24 @@ body {
   color: var(--acento);
 }
 
+.navbar .marca {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.navbar .marca span {
+  color: var(--acento);
+}
+
+.navbar .marca .texto-marca {
+  color: white;
+}
+
+.navbar .marca .texto-marca span {
+  color: var(--acento);
+}
+
 .navbar nav a {
   color: var(--texto-suave);
   text-decoration: none;
@@ -457,3 +475,33 @@ th {
 .boton-secundario:hover {
   background: rgba(124, 58, 237, 0.2);
 }
+/* ---------- Alternativas clicables ---------- */
+.alternativas li.elegible {
+  cursor: pointer;
+  transition: border-color 0.2s, background-color 0.2s;
+}
+
+.alternativas:not(.resuelta) li.elegible:hover {
+  border-color: var(--acento);
+  background: rgba(124, 58, 237, 0.15);
+}
+
+.alternativas li.acierto {
+  border-color: var(--exito);
+  background: rgba(74, 222, 128, 0.15);
+}
+
+.alternativas li.fallo {
+  border-color: var(--error);
+  background: rgba(248, 113, 113, 0.15);
+  cursor: default;
+}
+
+.intento-mensaje {
+  min-height: 1.5em;
+  margin: 12px 0 0;
+  font-weight: 600;
+}
+
+.intento-mensaje.ok { color: var(--exito); }
+.intento-mensaje.mal { color: var(--error); }
