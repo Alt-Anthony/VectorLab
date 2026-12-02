@@ -66,8 +66,8 @@ app.use('/api/perfil', require('./routes/perfil'));
 /// Agregando mas rutas
 app.use('/api/estudiantes', require('./routes/estudiantes'));
 app.use('/api/cursos', require('./routes/cursos'));
-app.use('/api/preguntas', require('./routes/preguntas'));
 app.use('/api/panel', require('./routes/panelEstudiante'));
+app.use('/api/ia', require('./routes/ia'));
 //Ruta para manejo de peticiones de API no encontradas
 app.use('/api', (req, res) => {
   res.status(404).json({ status: 'fail', message: 'Endpoint no encontrado' });
@@ -86,15 +86,8 @@ app.get('/laboratorio', verificarSesion, (req, res) => {
   res.sendFile(path.join(frontendPath, 'priv/pages/laboratorio.html'));
 });
 
-// La geometría ahora está dentro del laboratorio: /geometria abre el laboratorio en la pestaña Geometría
-app.get('/geometria', verificarSesion, (req, res) => {
-  const parametros = new URLSearchParams({ ...req.query, pestana: 'geometria' });
-  res.redirect(`/laboratorio?${parametros}`);
-});
-
-// Solución de una pregunta: /solucion?pregunta=ID (pregunta a la izquierda, laboratorio a la derecha)
-app.get('/solucion', verificarSesion, (req, res) => {
-  res.sendFile(path.join(frontendPath, 'priv/pages/solucion.html'));
+app.get('/resolver', verificarSesion, (req, res) => {
+  res.sendFile(path.join(frontendPath, 'priv/pages/resolver.html'));
 });
 
 // Frontend: /pub

@@ -1,9 +1,9 @@
-// Pruebas del laboratorio de física: unidades, escenas guardadas, conexiones, física y piezas.
+// Pruebas del laboratorio de física: unidades, la figura de prueba, conexiones, física y piezas.
 // Carga los scripts del laboratorio igual que el navegador (ver cargarFisica en ayuda.js).
 
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { cargarFisica, leerEscenas } = require('./ayuda');
+const { cargarFisica } = require('./ayuda');
 
 const ANCHO = 1700;
 const SUELO_Y = 800;
@@ -26,7 +26,7 @@ function simular(lab, piezas, cuadros, extra = {}) {
 }
 
 const lab = cargarFisica();
-const escenas = leerEscenas('bd/04_escenas.sql');
+const escenas = [require('../../frontend/priv/datos/demo-varilla.json')];
 const pregunta1 = escenas.find((e) => e.codigo === 32405);
 
 test('las unidades muestran la masa interna (kg) como N, kg o kgf', () => {
@@ -37,8 +37,8 @@ test('las unidades muestran la masa interna (kg) como N, kg o kgf', () => {
     assert.equal(30 * lab.UNIDADES.kgf.fuerza.factor, 3);
 });
 
-test('cada escena guardada es válida y sus pasos solo resaltan piezas que existen', () => {
-    assert.ok(escenas.length > 0, 'no se encontró ninguna escena en 04_escenas.sql');
+test('la figura de prueba es válida y sus pasos solo resaltan piezas que existen', () => {
+    assert.ok(escenas.length > 0, 'no se encontró ninguna figura de prueba');
     escenas.forEach(({ codigo, escena, pasos }) => {
         assert.ok(lab.UNIDADES[escena.unidad], `pregunta ${codigo}: unidad desconocida`);
         escena.piezas.forEach((p) => assert.ok(lab.PIEZAS[p.tipo], `pregunta ${codigo}: pieza desconocida ${p.tipo}`));

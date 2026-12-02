@@ -1,6 +1,8 @@
 // La solución paso a paso, como si se resolviera en la pizarra. La usan los dos laboratorios (física y geometría).
 // En cada paso se marcan piezas en rojo, se dibujan flechas y medidas, y a veces se simula (o se mide).
-// Cada paso le avisa a la página de la solución en qué paso vamos (en el último marca la alternativa correcta).
+// Cada paso le avisa a la página de la solución en qué paso vamos (en el último marca la alternativa correcta),
+// avisa con { tipo: 'pasos-listos' } cuando ya tiene la solución, y la página puede pedir ir a un paso con
+// { tipo: 'ir-a-paso', indice }. Con &demo=1 los pasos avanzan solos.
 // Cada laboratorio le presta su figura con el objeto figuraParaPasos:
 //   marco()          → { izquierda, derecha, arriba, abajo }: lo que ocupa la figura en el lienzo
 //   resaltar(ref)    → el dibujo rojo que marca esa pieza u objeto (o null si no existe)
@@ -21,11 +23,16 @@ const botonSiguiente = $('btnSiguiente');
 const contadorPaso = $('contadorPaso');
 
 let pasos = [];
+const PAUSA_DEMO_MS = 2500;   // cuánto se queda cada paso en la demo del inicio
+const MODO_DEMO = parametrosUrl.get('demo') === '1';
+
 let indicePaso = -1;
 let marco = null; // el espacio que ocupa la figura, para escribir alrededor sin taparla: { izquierda, derecha, arriba, abajo }
 
 function prepararPasos(lista) {
     pasos = Array.isArray(lista) ? lista.filter((p) => p && typeof p.titulo === 'string') : [];
+    if (MODO_DEMO && hayPasos()) requestAnimationFrame(iniciarDemo);
+    if (window.parent !== window) window.parent.postMessage({ tipo: 'pasos-listos', total: pasos.length }, window.location.origin);
 }
 
 const hayPasos = () => pasos.length > 0;
@@ -189,6 +196,17 @@ function empezarPasos() {
     controlesPasos.hidden = false;
     irAPaso(0);
 }
+
+function iniciarDemo() {
+    empezarPasos();
+    setInterval(() => irAPaso((indicePaso + 1) % pasos.length), PAUSA_DEMO_MS);
+}
+
+window.addEventListener('message', (evento) => {
+    if (evento.origin !== window.location.origin || evento.data?.tipo !== 'ir-a-paso' || !hayPasos()) return;
+    if (indicePaso < 0) empezarPasos();
+    irAPaso(Number(evento.data.indice));
+});
 
 botonAnterior.addEventListener('click', () => irAPaso(indicePaso - 1));
 botonSiguiente.addEventListener('click', () => irAPaso(indicePaso + 1));

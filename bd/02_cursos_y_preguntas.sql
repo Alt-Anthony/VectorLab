@@ -27,11 +27,6 @@ CREATE TABLE IF NOT EXISTS preguntas (
     resolucion TEXT
 );
 
--- Figura de la pregunta armada en el laboratorio: [{ tipo, x, y, rotacion, valor }]
-ALTER TABLE preguntas ADD COLUMN IF NOT EXISTS escena JSONB;
--- Resolución paso a paso sobre esa figura: [{ titulo, explicacion, resaltar, flechas, cotas, simular, respuesta }]
-ALTER TABLE preguntas ADD COLUMN IF NOT EXISTS pasos JSONB;
-
 CREATE TABLE IF NOT EXISTS alternativas (
     id SERIAL PRIMARY KEY,
     pregunta_id INTEGER NOT NULL REFERENCES preguntas(id) ON DELETE CASCADE,

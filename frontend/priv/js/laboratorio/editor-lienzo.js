@@ -451,6 +451,8 @@ function crearRecurso([tipo, definicion]) {
 
 function iniciar() {
     document.body.classList.toggle('modo-solucion', MODO_SOLUCION);
+    document.body.classList.toggle('modo-demo', parametrosUrl.get('demo') === '1');
+    document.body.classList.toggle('modo-incrustado', parametrosUrl.get('incrustado') === '1');
     botones.simular.textContent = TEXTO_INICIAR;
     const recursosDe = (grupo) => Object.entries(PIEZAS).filter(([, definicion]) => (definicion.grupo || 'fisica') === grupo).map(crearRecurso);
     listaRecursos.replaceChildren(...recursosDe('fisica'));

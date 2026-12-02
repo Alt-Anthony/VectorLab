@@ -3,29 +3,8 @@ const {
     buscarCurso,
     buscarTema,
     listarTemasDeCurso,
-    listarPreguntas,
-    buscarPregunta
+    listarPreguntas
 } = require('../data/cursos');
-
-const ID_VALIDO = /^[1-9]\d{0,9}$/;
-
-exports.obtenerPregunta = async (req, res) => {
-    const { id } = req.params;
-    if (!ID_VALIDO.test(id)) {
-        return res.status(400).json({ status: 'fail', message: 'Pregunta inválida' });
-    }
-
-    try {
-        const pregunta = await buscarPregunta(Number(id));
-        if (!pregunta) {
-            return res.status(404).json({ status: 'fail', message: 'Pregunta no encontrada' });
-        }
-        res.status(200).json({ status: 'success', data: pregunta });
-    } catch (error) {
-        console.error('Error al obtener la pregunta:', error);
-        res.status(500).json({ status: 'fail', message: 'Error al obtener la pregunta' });
-    }
-};
 
 // Las claves de curso y tema solo tienen letras minúsculas y guion bajo (ej. "triangulo_rectangulo")
 const CLAVE_VALIDA = /^[a-z_]{1,40}$/;

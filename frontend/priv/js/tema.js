@@ -26,17 +26,6 @@ function mostrarBotonLaboratorio(tema) {
     document.getElementById('descripcionTema').after(boton);
 }
 
-// En los temas con laboratorio, la solución se abre en otra pestaña junto al laboratorio
-function crearEnlaceSolucion(pregunta) {
-    const contenedor = crearElemento('div', 'acciones-pregunta');
-    const enlace = crearElemento('a', 'boton-link', 'Ver solución');
-    enlace.href = `/solucion?pregunta=${pregunta.id}`;
-    enlace.target = '_blank';
-    enlace.rel = 'noopener';
-    contenedor.append(enlace);
-    return contenedor;
-}
-
 // Guarda el intento en el servidor; el servidor dice si es correcto
 async function registrarIntento(preguntaId, letra) {
     const res = await fetch('/api/panel/intentos', {
@@ -128,9 +117,7 @@ function crearTarjetaPregunta(pregunta, indice) {
     if (pregunta.imagen) cuerpo.append(crearFigura(pregunta.imagen));
     cuerpo.append(texto);
 
-    // Si la pregunta ya tiene su figura armada, abre la solución paso a paso; si no, muestra la respuesta escrita
-    const conLaboratorio = LABORATORIOS[claveTema] && pregunta.tiene_solucion;
-    tarjeta.append(cabecera, cuerpo, conLaboratorio ? crearEnlaceSolucion(pregunta) : crearRespuesta(pregunta));
+    tarjeta.append(cabecera, cuerpo, crearRespuesta(pregunta));
     return tarjeta;
 }
 

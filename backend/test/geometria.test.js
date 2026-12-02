@@ -1,15 +1,15 @@
 // Pruebas del motor de geometría: cada objeto se calcula bien a partir de los que usa,
-// los errores en una figura no rompen el resto y las figuras guardadas en bd/05_geometria.sql son válidas.
+// los errores en una figura no rompen el resto y la figura de prueba (figuras/angulos.json) es válida.
 
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { cargarScripts, leerEscenas } = require('./ayuda');
+const { cargarScripts } = require('./ayuda');
 
 const motor = cargarScripts(
     ['frontend/priv/js/geometria/motor-geometria.js'],
     ['TIPOS', 'resolverFigura', 'medirAngulo', 'textoDeMedida', 'limitesDeFigura', 'unirLimites']
 );
-const figuras = leerEscenas('bd/05_geometria.sql');
+const figuras = [require('./figuras/angulos.json')];
 
 const casi = (real, esperado, mensaje) => assert.ok(Math.abs(real - esperado) < 1e-6, `${mensaje}: ${real} ≠ ${esperado}`);
 // Lo que viene del motor se creó dentro de vm (otro "mundo" de JS), así que se compara por contenido
@@ -174,7 +174,7 @@ test('un objeto no puede usar uno que aparece después ni uno de otra clase', ()
 });
 
 test('cada figura guardada no tiene errores y sus pasos solo usan objetos que existen', () => {
-    assert.ok(figuras.length > 0, 'no se encontró ninguna figura en 05_geometria.sql');
+    assert.ok(figuras.length > 0, 'no se encontró ninguna figura de prueba');
     figuras.forEach(({ codigo, escena, pasos }) => {
         assert.ok(Array.isArray(escena.objetos) && escena.objetos.length > 0, `pregunta ${codigo}: no tiene objetos`);
         const { calculados, errores } = motor.resolverFigura(escena.objetos);

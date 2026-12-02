@@ -6,7 +6,8 @@
 // La cota (línea de medida) se dibuja con dibujarCota de cota.js.
 // Los componentes de circuito están en dibujo-circuitos.js y se juntan aquí en PIEZAS.
 
-const COLOR_LINEA = '#1f2937';
+const COLOR_LINEA = 'currentColor';
+const COLOR_SOBRE_RELLENO = '#1f2937';
 const G = 10; // gravedad en m/s², la misma que usan los exámenes
 const BASE_RAMPA = 240;   // largo de la base del plano inclinado (su alto depende del ángulo)
 const PASO_DIENTE = 2;    // radio de un engranaje: 2 px por cada diente (10 dientes → radio 20)
@@ -240,7 +241,7 @@ const PIEZAS = Object.freeze({
     articulacion: {
         nombre: 'Articulación',
         zona: [-12, -12, 24, 24],
-        svg: `<circle r="8" fill="#ffffff" stroke="${COLOR_LINEA}" stroke-width="2"/><circle r="2.5" fill="${COLOR_LINEA}"/>`
+        svg: `<circle r="8" class="relleno-lienzo" stroke="${COLOR_LINEA}" stroke-width="2"/><circle r="2.5" fill="${COLOR_LINEA}"/>`
     },
     cuerda: {
         nombre: 'Cuerda',
@@ -256,21 +257,21 @@ const PIEZAS = Object.freeze({
         nombre: 'Bloque',
         zona: [-22, -22, 44, 44],
         svg: `<rect x="-20" y="-20" width="40" height="40" fill="#93c5fd" stroke="${COLOR_LINEA}" stroke-width="1.5"/>
-              <text class="valor" x="0" y="4" text-anchor="middle" font-size="12" fill="${COLOR_LINEA}">m</text>`
+              <text class="valor" x="0" y="4" text-anchor="middle" font-size="12" fill="${COLOR_SOBRE_RELLENO}">m</text>`
     },
     carrito: {
         nombre: 'Carrito',
         zona: [-32, -16, 64, 34],
         svg: `<rect x="-30" y="-14" width="60" height="20" rx="3" fill="#86efac" stroke="${COLOR_LINEA}" stroke-width="1.5"/>
               <circle cx="-18" cy="10" r="7" fill="#374151"/><circle cx="18" cy="10" r="7" fill="#374151"/>
-              <text class="valor" x="0" y="0" text-anchor="middle" font-size="11" fill="${COLOR_LINEA}">m</text>`
+              <text class="valor" x="0" y="0" text-anchor="middle" font-size="11" fill="${COLOR_SOBRE_RELLENO}">m</text>`
     },
     pelota: {
         nombre: 'Pelota',
         zona: [-16, -16, 32, 32],
         svg: `<circle r="15" fill="#f87171" stroke="${COLOR_LINEA}" stroke-width="1.5"/>
               <path d="M -15 0 Q 0 -8 15 0" fill="none" stroke="#ffffff" stroke-width="2"/>
-              <text class="valor" x="0" y="10" text-anchor="middle" font-size="9" fill="${COLOR_LINEA}">m</text>`
+              <text class="valor" x="0" y="10" text-anchor="middle" font-size="9" fill="${COLOR_SOBRE_RELLENO}">m</text>`
     },
     lanzador: {
         nombre: 'Lanzador',
@@ -357,7 +358,7 @@ const PIEZAS = Object.freeze({
     persona: {
         nombre: 'Persona',
         zona: [-16, -68, 32, 68],
-        svg: `<circle cx="0" cy="-58" r="8" fill="#ffffff" stroke="${COLOR_LINEA}" stroke-width="2"/>
+        svg: `<circle cx="0" cy="-58" r="8" class="relleno-lienzo" stroke="${COLOR_LINEA}" stroke-width="2"/>
               <path d="M 0 -50 V -22 M -14 -42 H 14 M 0 -22 L -10 0 M 0 -22 L 10 0" fill="none" stroke="${COLOR_LINEA}" stroke-width="2.5" stroke-linecap="round"/>`
     },
     etiqueta: {

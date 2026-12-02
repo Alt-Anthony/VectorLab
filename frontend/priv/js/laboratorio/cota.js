@@ -3,7 +3,7 @@
 // Se dibuja desde (0, 0) hacia la derecha; quien la usa la mueve y la gira con transform.
 // El texto ("d") lo cambia quien la usa, con textContent.
 
-const COLOR_COTA = '#374151';
+const COLOR_COTA = 'currentColor';
 
 function dibujarCota({ largo }) {
     const flecha = (x, sentido) => `<polygon points="${x},0 ${x + 7 * sentido},-3.5 ${x + 7 * sentido},3.5" fill="${COLOR_COTA}"/>`;

@@ -1,22 +1,10 @@
-:root {
-  --fondo: #0f0b1a;
-  --superficie: #1a1330;
-  --borde: #2d2350;
-  --acento: #7c3aed;
-  --acento-hover: #6d28d9;
-  --texto: #e5e7eb;
-  --texto-suave: #a1a1b5;
-  --exito: #4ade80;
-  --error: #f87171;
-}
-
 * {
   box-sizing: border-box;
 }
 
 body {
   margin: 0;
-  font-family: 'Segoe UI', Arial, Helvetica, sans-serif;
+  font-family: var(--fuente);
   background: var(--fondo);
   color: var(--texto);
   line-height: 1.5;
@@ -36,7 +24,7 @@ body {
   font-size: 22px;
   font-weight: 700;
   letter-spacing: 1px;
-  color: white;
+  color: var(--texto);
   text-decoration: none;
 }
 
@@ -55,7 +43,7 @@ body {
 }
 
 .navbar .marca .texto-marca {
-  color: white;
+  color: var(--texto);
 }
 
 .navbar .marca .texto-marca span {
@@ -72,27 +60,8 @@ body {
 
 .navbar nav a:hover,
 .navbar nav a.activo {
-  color: white;
+  color: var(--texto);
   border-bottom-color: var(--acento);
-}
-
-/* ---------- Inicio ---------- */
-.hero {
-  text-align: center;
-  padding: 90px 20px 60px;
-}
-
-.hero h1 {
-  font-size: 44px;
-  margin: 0 0 14px;
-  color: white;
-}
-
-.hero p {
-  max-width: 640px;
-  margin: 0 auto 30px;
-  color: var(--texto-suave);
-  font-size: 18px;
 }
 
 /* ---------- Contenedor y tarjetas ---------- */
@@ -113,18 +82,7 @@ body {
 .card h2,
 .card h3 {
   margin-top: 0;
-  color: white;
-}
-
-.profile-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 20px;
-}
-
-.profile-header h2 {
-  margin: 0;
+  color: var(--texto);
 }
 
 /* ---------- Formulario ---------- */
@@ -162,7 +120,7 @@ button,
   border: none;
   border-radius: 6px;
   background: var(--acento);
-  color: white;
+  color: #ffffff;
   font-weight: 600;
   text-decoration: none;
   cursor: pointer;
@@ -247,8 +205,8 @@ td {
 }
 
 th {
-  background: #231a42;
-  color: white;
+  background: var(--superficie-alta);
+  color: var(--texto);
 }
 /* ---------- Acciones dentro de las tablas ---------- */
 .celda-acciones {
@@ -263,15 +221,6 @@ th {
   font-size: 13px;
 }
 
-.boton-peligro {
-  background: transparent;
-  border: 1px solid var(--error);
-  color: var(--error);
-}
-
-.boton-peligro:hover {
-  background: rgba(248, 113, 113, 0.15);
-}
 /* ---------- Mensajes ---------- */
 #message {
   margin-top: 15px;
@@ -299,7 +248,7 @@ th {
 }
 
 .volver:hover {
-  color: white;
+  color: var(--texto);
 }
 
 .grilla {
@@ -326,7 +275,7 @@ th {
 
 .tarjeta h3 {
   margin: 0 0 6px;
-  color: white;
+  color: var(--texto);
 }
 
 .tarjeta p {
@@ -505,3 +454,334 @@ th {
 
 .intento-mensaje.ok { color: var(--exito); }
 .intento-mensaje.mal { color: var(--error); }
+/* ---------- Inicio: tutor IA, demo del laboratorio y cursos ---------- */
+.portada {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  gap: 32px;
+  margin: 12px 0 44px;
+}
+
+.portada-tutor {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 14px;
+}
+
+.portada-tutor h1 {
+  margin: 0;
+  font-size: 40px;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+
+.portada-pregunta {
+  margin: -4px 0 0;
+  color: var(--texto-suave);
+  font-size: 24px;
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+}
+
+.portada-tutor > .texto-suave {
+  margin: 0 0 6px;
+}
+
+.tutor-zona {
+  border: 2px dashed var(--borde);
+  border-radius: 16px;
+  background: var(--superficie);
+  transition: border-color 0.2s, background-color 0.2s;
+}
+
+.tutor-zona:hover,
+.tutor-zona.encima {
+  border-color: var(--acento);
+}
+
+.tutor-zona.encima {
+  background: var(--superficie-alta);
+}
+
+.tutor-zona-fila {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 20px;
+}
+
+.tutor-zona-fila[hidden] {
+  display: none;
+}
+
+.tutor-zona-vacia {
+  cursor: pointer;
+}
+
+.tutor-zona-icono {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  background: var(--superficie-alta);
+  color: var(--acento-suave);
+}
+
+.tutor-zona-lista img {
+  flex: none;
+  width: 72px;
+  height: 54px;
+  border: 1px solid var(--borde);
+  border-radius: 8px;
+  background: #ffffff;
+  object-fit: contain;
+}
+
+.tutor-zona-texto {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.tutor-zona-texto strong {
+  overflow: hidden;
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.tutor-zona-texto small {
+  color: var(--texto-suave);
+  font-size: 13px;
+}
+
+.tutor-cambiar {
+  color: var(--acento-suave);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tutor-cambiar:hover {
+  text-decoration: underline;
+}
+
+.tutor-zona-boton {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 18px;
+  border: none;
+  border-radius: 10px;
+  background: var(--acento);
+  color: #ffffff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tutor-zona-boton:hover {
+  background: var(--acento-hover);
+}
+
+.tutor-zona-boton:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.tutor-zona-boton .icono {
+  width: 16px;
+  height: 16px;
+}
+
+.tutor-estado {
+  margin: 0;
+  color: var(--error);
+  font-size: 14px;
+}
+
+.tutor-estado:empty {
+  display: none;
+}
+
+.tutor-recientes {
+  margin-top: 8px;
+}
+
+.tutor-recientes-cabecera {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+
+.tutor-recientes h2 {
+  margin: 0;
+  color: var(--texto-suave);
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.tutor-recientes-cabecera a {
+  color: var(--acento-suave);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.tutor-recientes-cabecera a:hover {
+  text-decoration: underline;
+}
+
+.tutor-recientes nav a {
+  display: block;
+  padding: 9px 0;
+  overflow: hidden;
+  border-top: 1px solid var(--borde);
+  color: var(--texto);
+  font-size: 14px;
+  text-decoration: none;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.tutor-recientes nav a:hover {
+  color: var(--acento-suave);
+}
+
+.portada-demo {
+  position: relative;
+  display: flex;
+}
+
+.lab-demo {
+  position: relative;
+  flex: 1;
+  min-height: 420px;
+  overflow: hidden;
+  border: 1px solid var(--borde);
+  border-radius: 16px;
+  background: var(--lienzo);
+  transition: border-color 0.2s;
+}
+
+.lab-demo:hover {
+  border-color: var(--acento);
+}
+
+.lab-demo iframe {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: calc(100% / 0.6);
+  height: calc(100% / 0.6);
+  border: 0;
+  transform: scale(0.6);
+  transform-origin: 0 0;
+  pointer-events: none;
+}
+
+.lab-demo-boton {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 10px;
+  background: var(--acento);
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  box-shadow: 0 4px 14px rgba(15, 11, 26, 0.25);
+  transition: background-color 0.2s;
+}
+
+.lab-demo-boton:hover {
+  background: var(--acento-hover);
+}
+
+.lab-demo-boton .icono {
+  width: 16px;
+  height: 16px;
+}
+
+.inicio-cursos h2 {
+  margin: 0 0 16px;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.grilla-cursos {
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+}
+
+.grilla-cursos .tarjeta {
+  background: var(--superficie);
+}
+
+@media (max-width: 860px) {
+  .portada {
+    grid-template-columns: 1fr;
+  }
+
+  .lab-demo {
+    min-height: 380px;
+  }
+
+  .tutor-zona-fila {
+    flex-wrap: wrap;
+  }
+}
+
+.carrusel {
+  overflow: hidden;
+  height: 150px;
+  margin-bottom: 12px;
+  border-radius: 6px;
+  background: white;
+}
+
+.carrusel-pista {
+  display: flex;
+  width: max-content;
+  height: 100%;
+  animation: deslizar calc(var(--cantidad) * 3s) linear infinite;
+}
+
+.carrusel-pista img {
+  width: 190px;
+  height: 100%;
+  padding: 6px;
+  object-fit: contain;
+}
+
+.tarjeta:hover .carrusel-pista {
+  animation-play-state: paused;
+}
+
+@keyframes deslizar {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .carrusel-pista {
+    animation: none;
+  }
+}

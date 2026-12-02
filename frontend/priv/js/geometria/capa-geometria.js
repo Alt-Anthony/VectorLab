@@ -193,9 +193,6 @@ function cargarGeometria({ escala, unidadLargo, objetos }, { dx, dy }) {
     dibujarGeometria();
 }
 
-// Para "Copiar escena": la parte de geometría, o null si no hay
-const geometriaParaExportar = () => (hayGeometria() ? { ...geometria } : null);
-
 function limpiarGeometria() {
     geometria = { ...geometria, objetos: [] };
     elegirPunto(null);

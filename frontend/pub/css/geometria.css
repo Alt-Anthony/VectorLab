@@ -2,7 +2,7 @@
 
 .geo .trazo {
   fill: none;
-  stroke: #1f2937;
+  stroke: var(--trazo);
   stroke-width: 2;
   stroke-linecap: round;
 }
@@ -22,7 +22,7 @@
 
 /* Puntos: la marca se ve; el agarre es un círculo invisible más grande para agarrarlo fácil */
 .geo-punto .marca {
-  fill: #1f2937;
+  fill: var(--trazo);
 }
 
 .geo-punto .agarre {
@@ -53,7 +53,7 @@ body.modo-solucion .geo-punto.libre .agarre {
 }
 
 body.modo-solucion .geo-punto.libre:hover .marca {
-  fill: #1f2937;
+  fill: var(--trazo);
 }
 
 /* Textos: letras de los puntos, textos de ángulos y segmentos, y medidas */
@@ -66,13 +66,13 @@ body.modo-solucion .geo-punto.libre:hover .marca {
 }
 
 .geo .etiqueta {
-  fill: #1f2937;
+  fill: var(--trazo);
   font-size: 16px;
   font-weight: 700;
 }
 
 .geo .texto {
-  fill: #374151;
+  fill: var(--texto-suave);
   font-size: 14px;
 }
 
@@ -102,18 +102,18 @@ body.modo-solucion .geo-punto.libre:hover .marca {
 /* Regiones sombreadas (polígonos y sectores) */
 .geo-region .relleno {
   fill: rgba(148, 163, 184, 0.35);
-  stroke: #1f2937;
+  stroke: var(--trazo);
   stroke-width: 1.5;
 }
 
 /* Ejes cartesianos y gráficas */
 .geo-ejes .eje {
-  stroke: #475569;
+  stroke: var(--texto-suave);
   stroke-width: 1.5;
 }
 
 .geo .numero {
-  fill: #475569;
+  fill: var(--texto-suave);
   font-size: 11px;
 }
 
@@ -134,7 +134,7 @@ body.modo-solucion .geo-punto.libre:hover .marca {
 
 /* Lados iguales, arcos, partes ocultas de los sólidos y regiones rayadas */
 .geo .marca-igual {
-  stroke: #1f2937;
+  stroke: var(--trazo);
   stroke-width: 1.8;
 }
 

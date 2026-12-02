@@ -1,12 +1,13 @@
 // Funciones compartidas por las páginas de cursos, temas y preguntas.
 
-// Pide datos a la API y devuelve el campo `data`. Si la sesión expiró, vuelve al login.
-async function pedirDatos(url) {
-    const res = await fetch(url);
+// Pide datos a la API (GET, o POST/DELETE con opciones) y devuelve el campo `data`. Si la sesión expiró, vuelve al login.
+async function pedirDatos(url, opciones) {
+    const res = await fetch(url, opciones);
     if (res.status === 401) {
         window.location.href = '../../pub/pages/login.html';
         throw new Error('Tu sesión expiró');
     }
+    if (res.status === 204) return null;
 
     const respuesta = await res.json();
     if (!res.ok) {
@@ -41,3 +42,51 @@ function renderizarFormulas(elemento) {
 function mostrarError(contenedor, error) {
     contenedor.replaceChildren(crearElemento('p', 'error', error.message));
 }
+
+const TIPOS_IMAGEN_IA = ['image/png', 'image/jpeg', 'image/webp'];
+const MAXIMO_IMAGEN_IA = 4 * 1024 * 1024;
+
+function validarImagenIa(archivo) {
+    if (!archivo || !TIPOS_IMAGEN_IA.includes(archivo.type)) return 'La imagen debe ser PNG, JPG o WEBP';
+    if (archivo.size > MAXIMO_IMAGEN_IA) return 'La imagen pesa más de 4 MB';
+    return null;
+}
+
+const resolverImagenConIa = (archivo) =>
+    pedirDatos('/api/ia/conversaciones', { method: 'POST', headers: { 'Content-Type': archivo.type }, body: archivo });
+
+const ALMACEN_PENDIENTE = 'pendientes';
+const CLAVE_PENDIENTE = 'imagen';
+
+function abrirAlmacenPendiente() {
+    return new Promise((resolver, rechazar) => {
+        const pedido = indexedDB.open('vectorlab', 1);
+        pedido.onupgradeneeded = () => pedido.result.createObjectStore(ALMACEN_PENDIENTE);
+        pedido.onsuccess = () => resolver(pedido.result);
+        pedido.onerror = () => rechazar(pedido.error);
+    });
+}
+
+async function usarAlmacenPendiente(accion) {
+    const base = await abrirAlmacenPendiente();
+    return new Promise((resolver, rechazar) => {
+        const transaccion = base.transaction(ALMACEN_PENDIENTE, 'readwrite');
+        const pedido = accion(transaccion.objectStore(ALMACEN_PENDIENTE));
+        transaccion.oncomplete = () => {
+            base.close();
+            resolver(pedido.result);
+        };
+        transaccion.onerror = () => {
+            base.close();
+            rechazar(transaccion.error);
+        };
+    });
+}
+
+const guardarImagenPendiente = (archivo) => usarAlmacenPendiente((almacen) => almacen.put(archivo, CLAVE_PENDIENTE));
+
+const tomarImagenPendiente = () => usarAlmacenPendiente((almacen) => {
+    const pedido = almacen.get(CLAVE_PENDIENTE);
+    almacen.delete(CLAVE_PENDIENTE);
+    return pedido;
+});

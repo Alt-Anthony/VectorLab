@@ -3,7 +3,8 @@
 
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { cargarScripts, leerEscenas } = require('./ayuda');
+const { cargarScripts } = require('./ayuda');
+const angulos = require('./figuras/angulos.json');
 
 // Lo justo del DOM que usa dibujo-geometria.js: crear nodos, ponerles atributos, hijos y texto
 function crearNodo(etiqueta) {
@@ -117,7 +118,7 @@ test('los puntos libres se pueden arrastrar y los que dependen de otros no', () 
 });
 
 test('la figura guardada de la pregunta 32415 se dibuja completa, con las regiones debajo y los puntos encima', () => {
-    const { escena } = leerEscenas('bd/05_geometria.sql').find((f) => f.codigo === 32415);
+    const { escena } = angulos;
     const { calculados } = dibujo.resolverFigura(escena.objetos);
     const orden = [...calculados.values()].sort((a, b) => dibujo.ordenDeCapa(a) - dibujo.ordenDeCapa(b)).map((c) => c.clase);
     assert.equal(orden[0], 'angulo');

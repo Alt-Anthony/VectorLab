@@ -4,7 +4,7 @@
 // El valor (Ω, V, μF) va en un grupo .sin-giro al costado del componente, para que siempre se lea derecho.
 // dibujo-piezas.js junta estas piezas con las de física en PIEZAS; circuitos.js calcula la corriente.
 
-const COLOR_CIRCUITO = '#1f2937';
+const COLOR_CIRCUITO = 'currentColor';
 const MEDIO_COMPONENTE = 40;
 
 const esVertical = (rotacion) => Math.round((rotacion || 0) / 90) % 2 !== 0;
@@ -37,7 +37,7 @@ const dibujarResistencia = ({ rotacion }) =>
 const dibujarFoco = ({ rotacion }) =>
     `<circle class="brillo" r="24" fill="#fde047" opacity="0"/>
      ${patasDeComponente(14)}
-     <circle r="14" fill="#ffffff" stroke="${COLOR_CIRCUITO}" stroke-width="2"/>
+     <circle r="14" class="relleno-lienzo" stroke="${COLOR_CIRCUITO}" stroke-width="2"/>
      <path d="M -9 -9 L 9 9 M -9 9 L 9 -9" stroke="${COLOR_CIRCUITO}" stroke-width="1.5"/>
      ${textoDeComponente(rotacion, 'R')}`;
 
@@ -50,7 +50,7 @@ const dibujarCapacitor = ({ rotacion }) =>
 // Amperímetro (A) y voltímetro (V): un círculo con su letra, siempre derecha
 const dibujarMedidor = (letra) => () =>
     `${patasDeComponente(14)}
-     <circle r="14" fill="#ffffff" stroke="${COLOR_CIRCUITO}" stroke-width="2"/>
+     <circle r="14" class="relleno-lienzo" stroke="${COLOR_CIRCUITO}" stroke-width="2"/>
      <g class="sin-giro"><text x="0" y="5" text-anchor="middle" font-size="14" font-weight="700" fill="${COLOR_CIRCUITO}">${letra}</text></g>`;
 
 const dibujarCable = ({ largo }) =>

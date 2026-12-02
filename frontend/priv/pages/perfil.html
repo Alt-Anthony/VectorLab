@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mi Perfil - VectorLab</title>
+    <link rel="stylesheet" href="/pub/css/comun.css">
+    <script src="/js/apariencia.js"></script>
+    <link rel="stylesheet" href="../../pub/css/tema.css">
+</head>
+
+<body>
+    <header class="navbar">
+        <a class="marca" href="dashboard.html">Vector<span>Lab</span></a>
+        <div class="barra-derecha"><button class="boton-tema" data-cambiar-tema></button><div class="menu-usuario" data-menu-usuario></div></div>
+    </header>
+
+    <main class="container">
+        <h2>Mi Perfil</h2>
+        <section id="datosUsuario" class="card">
+            <p><strong>ID:</strong> <span id="usuarioId">Cargando...</span></p>
+            <p><strong>Nombre:</strong> <span id="usuarioNombre">Cargando...</span></p>
+            <p><strong>Carrera:</strong> <span id="usuarioCarrera">Cargando...</span></p>
+            <p><strong>Correo:</strong> <span id="usuarioEmail">Cargando...</span></p>
+            <p><strong>Rol:</strong> <span id="usuarioRol">Cargando...</span></p>
+        </section>
+
+        <section class="card">
+            <h3>Editar Datos Personales</h3>
+            <form id="formPerfil" onsubmit="procesarActualizacionPerfil(event)">
+                <div class="grupo-campo">
+                    <label for="editNombre">Nombre:</label>
+                    <input type="text" id="editNombre" required>
+                </div>
+                <div class="grupo-campo">
+                    <label for="editCarrera">Carrera:</label>
+                    <input type="text" id="editCarrera" required>
+                </div>
+                <button type="submit" class="boton-submit">Guardar Cambios</button>
+            </form>
+        </section>
+
+        <section class="card">
+            <h2>Mi progreso</h2>
+            <p id="textoProgreso" class="texto-suave">Cargando...</p>
+            <progress id="barraProgreso" value="0" max="100"></progress>
+            <div id="progresoCursos"></div>
+        </section>
+
+        <section class="card">
+            <h2>Mis preguntas resueltas</h2>
+            <p id="textoHistorial" class="texto-suave">Cargando...</p>
+            <table id="tablaHistorial" hidden>
+                <thead>
+                    <tr><th>Pregunta</th><th>Curso</th><th>Tema</th><th>Tu respuesta</th><th>Resultado</th><th>Fecha</th></tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </section>
+
+        <section class="card">
+            <h3>Cambiar contraseña</h3>
+            <form id="formPassword">
+                <div class="grupo-campo">
+                    <label for="passActual">Contraseña actual:</label>
+                    <input type="password" id="passActual" required>
+                </div>
+                <div class="grupo-campo">
+                    <label for="passNueva">Nueva contraseña (mínimo 8 caracteres):</label>
+                    <input type="password" id="passNueva" required>
+                </div>
+                <div class="grupo-campo">
+                    <label for="passConfirmar">Repite la nueva contraseña:</label>
+                    <input type="password" id="passConfirmar" required>
+                </div>
+                <button type="submit" class="boton-submit">Cambiar contraseña</button>
+            </form>
+            <p id="mensajePassword" class="texto-suave"></p>
+        </section>
+    </main>
+
+    <script src="../js/api.js"></script>
+    <script src="../js/perfil.js"></script>
+    <script src="../js/logout.js"></script>
+    <script src="../js/panelEstudiante.js"></script>
+    <script defer src="/priv/js/menu-usuario.js"></script>
+</body>
+
+</html>

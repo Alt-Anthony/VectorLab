@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tutor IA - VectorLab</title>
+    <link rel="stylesheet" href="/pub/css/comun.css">
+    <script src="/js/apariencia.js"></script>
+    <link rel="stylesheet" href="/pub/css/chat.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+</head>
+
+<body>
+    <header class="sol-barra">
+        <a class="chat-marca" href="/priv/pages/dashboard.html">Vector<span class="marca">Lab</span></a>
+        <span class="sol-ubicacion">Tutor IA</span>
+        <div class="barra-derecha"><button class="boton-tema" data-cambiar-tema></button><div class="menu-usuario" data-menu-usuario></div></div>
+    </header>
+
+    <div class="chat">
+        <aside class="chat-historial">
+            <button id="btnNueva" class="chat-nueva" type="button"><svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Nueva pregunta</button>
+            <p class="chat-etiqueta">Recientes</p>
+            <nav id="listaConversaciones" class="chat-lista"></nav>
+        </aside>
+
+        <section id="zonaChat" class="chat-centro">
+            <div id="mensajes" class="chat-mensajes"></div>
+            <form id="formChat" class="chat-composer">
+                <div id="sugerencias" class="chat-sugerencias"></div>
+                <div id="adjunto" class="chat-adjunto" hidden>
+                    <img id="vistaAdjunto" alt="Imagen adjunta">
+                    <span id="nombreAdjunto"></span>
+                    <button id="quitarAdjunto" type="button" aria-label="Quitar imagen">×</button>
+                </div>
+                <div class="chat-caja">
+                    <label class="chat-adjuntar" title="Subir la foto de una pregunta">
+                        <input id="inputImagen" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+                        <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.5-4.5L6 21"/></svg>
+                    </label>
+                    <textarea id="textoPregunta" rows="1" maxlength="500" placeholder="Adjunta la foto de una pregunta para empezar"></textarea>
+                    <button id="btnEnviar" class="chat-enviar" type="submit" aria-label="Enviar" disabled><svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+                </div>
+            </form>
+        </section>
+
+        <section class="chat-laboratorio">
+            <iframe id="laboratorio" title="Laboratorio"></iframe>
+            <p id="avisoLaboratorio" class="chat-aviso">Aquí aparecerá la figura de la pregunta y se moverá con cada paso.</p>
+        </section>
+    </div>
+
+    <script defer src="/priv/js/api.js"></script>
+    <script defer src="/priv/js/resolver.js"></script>
+    <script defer src="/priv/js/menu-usuario.js"></script>
+</body>
+
+</html>

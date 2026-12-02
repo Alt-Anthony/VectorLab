@@ -4,105 +4,79 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Mi Perfil - VectorLab</title>
+    <title>Inicio - VectorLab</title>
+    <link rel="stylesheet" href="/pub/css/comun.css">
+    <script src="/js/apariencia.js"></script>
     <link rel="stylesheet" href="../../pub/css/tema.css">
 </head>
 
 <body>
     <header class="navbar">
         <a class="marca" href="dashboard.html">Vector<span>Lab</span></a>
-        <button id="btnLogout" class="boton-link" onclick="cerrarSesion()">Cerrar Sesión</button>
+        <div class="barra-derecha"><button class="boton-tema" data-cambiar-tema></button><div class="menu-usuario" data-menu-usuario></div></div>
     </header>
 
     <main class="container">
-        <section class="card">
-            <h2>Laboratorio</h2>
-            <p class="texto-suave">Arma figuras de física y de geometría, muévelas y simula.</p>
-            <a class="boton-link" href="/laboratorio" target="_blank" rel="noopener">Abrir laboratorio</a>
-        </section>
+        <section class="portada">
+            <div class="portada-tutor">
+                <h1>Hola<span id="saludoTutor"></span></h1>
+                <p class="portada-pregunta">¿Qué pregunta resolvemos hoy?</p>
+                <p class="texto-suave">Sube la foto de una pregunta de física, geometría o trigonometría. La resuelvo paso a paso, la dibujo en el laboratorio y luego me preguntas lo que no entiendas.</p>
+                <div id="zonaTutor" class="tutor-zona">
+                    <input id="imagenTutor" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+                    <label class="tutor-zona-fila tutor-zona-vacia" for="imagenTutor">
+                        <span class="tutor-zona-icono"><svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg></span>
+                        <span class="tutor-zona-texto">
+                            <strong>Arrastra aquí la foto de tu pregunta</strong>
+                            <small>También puedes pegarla · PNG, JPG o WEBP hasta 4 MB</small>
+                        </span>
+                        <span class="tutor-zona-boton">Elegir imagen</span>
+                    </label>
+                    <div class="tutor-zona-fila tutor-zona-lista" hidden>
+                        <img id="vistaTutor" alt="Foto elegida">
+                        <span class="tutor-zona-texto">
+                            <strong id="nombreTutor"></strong>
+                            <label class="tutor-cambiar" for="imagenTutor">Cambiar imagen</label>
+                        </span>
+                        <button id="enviarTutor" class="tutor-zona-boton" type="button">
+                            Enviar
+                            <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                        </button>
+                    </div>
+                </div>
+                <p id="tutorEstado" class="tutor-estado" aria-live="polite"></p>
+                <div id="bloqueRecientes" class="tutor-recientes" hidden>
+                    <div class="tutor-recientes-cabecera">
+                        <h2>Recientes</h2>
+                        <a href="/resolver">Ver todo</a>
+                    </div>
+                    <nav id="tutorRecientes" aria-label="Conversaciones recientes"></nav>
+                </div>
+            </div>
 
-        <section class="card">
-            <h2>Cursos</h2>
-            <div id="listaCursos" class="grilla">
-                <p class="texto-suave">Cargando cursos…</p>
+            <div class="portada-demo">
+                <a class="lab-demo" href="/laboratorio?fuente=demo&modo=solucion" target="_blank" rel="noopener" aria-label="Abrir esta solución en el laboratorio">
+                    <iframe src="/laboratorio?fuente=demo&modo=solucion&demo=1" title="Ejemplo del laboratorio" tabindex="-1" loading="lazy"></iframe>
+                </a>
+                <a class="lab-demo-boton" href="/laboratorio" target="_blank" rel="noopener">
+                    Abrir laboratorio
+                    <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>
+                </a>
             </div>
         </section>
 
-        <div class="profile-header">
-            <h2>Mi Perfil</h2>
-            <a href="estudiantes.html" id="btnPanelAdmin" class="boton-link" style="display: none;">
-                Ir al Panel de Administración
-            </a>
-        </div>
-        <section id="datosUsuario" class="card">
-            <p><strong>ID:</strong> <span id="usuarioId">Cargando...</span></p>
-            <p><strong>Nombre:</strong> <span id="usuarioNombre">Cargando...</span></p>
-            <p><strong>Carrera:</strong> <span id="usuarioCarrera">Cargando...</span></p>
-            <p><strong>Correo:</strong> <span id="usuarioEmail">Cargando...</span></p>
-            <p><strong>Rol:</strong> <span id="usuarioRol">Cargando...</span></p>
-        </section>
-
-        <section class="card">
-
-            <h3>Editar Datos Personales</h3>
-            <form id="formPerfil" onsubmit="procesarActualizacionPerfil(event)">
-                <div class="grupo-campo">
-                    <label for="editNombre">Nombre:</label>
-                    <input type="text" id="editNombre" required>
-                </div>
-                <div class="grupo-campo">
-                    <label for="editCarrera">Carrera:</label>
-                    <input type="text" id="editCarrera" required>
-                </div>
-                <button type="submit" class="boton-submit">Guardar Cambios</button>
-            </form>
-
-                </section>
-
-        <section class="card">
-            <h2>Mi progreso</h2>
-            <p id="textoProgreso" class="texto-suave">Cargando...</p>
-            <progress id="barraProgreso" value="0" max="100"></progress>
-            <div id="progresoCursos"></div>
-        </section>
-
-        <section class="card">
-            <h2>Mis preguntas resueltas</h2>
-            <p id="textoHistorial" class="texto-suave">Cargando...</p>
-            <table id="tablaHistorial" hidden>
-                <thead>
-                    <tr><th>Pregunta</th><th>Curso</th><th>Tema</th><th>Tu respuesta</th><th>Resultado</th><th>Fecha</th></tr>
-                </thead>
-                <tbody></tbody>
-            </table>
-        </section>
-
-        <section class="card">
-            <h3>Cambiar contraseña</h3>
-            <form id="formPassword">
-                <div class="grupo-campo">
-                    <label for="passActual">Contraseña actual:</label>
-                    <input type="password" id="passActual" required>
-                </div>
-                <div class="grupo-campo">
-                    <label for="passNueva">Nueva contraseña (mínimo 8 caracteres):</label>
-                    <input type="password" id="passNueva" required>
-                </div>
-                <div class="grupo-campo">
-                    <label for="passConfirmar">Repite la nueva contraseña:</label>
-                    <input type="password" id="passConfirmar" required>
-                </div>
-                <button type="submit" class="boton-submit">Cambiar contraseña</button>
-            </form>
-            <p id="mensajePassword" class="texto-suave"></p>
+        <section class="inicio-cursos">
+            <h2>Cursos</h2>
+            <div id="listaCursos" class="grilla grilla-cursos">
+                <p class="texto-suave">Cargando cursos…</p>
+            </div>
         </section>
     </main>
 
     <script src="../js/api.js"></script>
     <script src="../js/cursos.js"></script>
-    <script src="../js/perfil.js"></script>
-    <script src="../js/logout.js"></script>
-    <script src="../js/panelEstudiante.js"></script>
+    <script src="../js/inicio.js"></script>
+<script defer src="/priv/js/menu-usuario.js"></script>
 </body>
 
 </html>

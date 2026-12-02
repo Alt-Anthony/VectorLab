@@ -1,17 +1,17 @@
-// Carga en el lienzo la figura de una pregunta (?pregunta=ID) y deja copiar una figura que armaste a mano.
-// Así se guarda una figura (JSON); puede tener solo física, solo geometría o las dos cosas:
+// Carga en el lienzo la figura que armó la IA (?fuente=ia, la deja el chat en sessionStorage)
+// o la de la demo del inicio (?fuente=demo, en priv/datos/demo-varilla.json).
+// Así es una figura (JSON); puede tener solo física, solo geometría o las dos cosas:
 //   { "unidad": "N" | "kg" | "kgf", "piezas": [{ tipo, x, y, rotacion?, valor?, texto?, largo?, angulo?, espejo?, ref? }],
 //     "escala": 20, "unidadLargo": "m", "objetos": [{ id, tipo, ... }] }
 //   piezas: física. valor va en kg para bloques y barras y en N para fuerzas; ref es el nombre que usan los pasos.
 //   objetos: geometría (ver motor-geometria.js). escala son los px que mide una unidad de largo.
 // Se apoya en editor-lienzo.js (el lienzo y las piezas), dibujo-piezas.js (el catálogo),
-// api.js (para pedir la pregunta al servidor) y solucion-pasos.js (para preparar los pasos).
+// y solucion-pasos.js (para preparar los pasos).
 // Al final le presta la figura a la solución paso a paso (figuraParaPasos).
 
 const MARGEN_SUPERIOR = 120;     // a qué altura se pone la figura de la pregunta
 const REF_VALIDA = /^[A-Za-z0-9_]{1,30}$/;
-const DURACION_AVISO_MS = 1500;
-const botonCopiarEscena = $('btnCopiarEscena');
+const RUTA_DEMO = '/priv/datos/demo-varilla.json';
 const tituloLaboratorio = $('tituloLaboratorio');
 
 let desplazamientoEscena = { dx: 0, dy: 0 }; // cuánto se movió la figura al centrarla; los pasos lo usan para dibujar en el mismo lugar
@@ -63,60 +63,29 @@ function cargarEscena(escena) {
     actualizarConexiones({ registrar: true, sonar: false });
 }
 
-async function cargarPreguntaDeLaUrl() {
-    const id = parametrosUrl.get('pregunta');
-    if (!/^[1-9]\d*$/.test(id || '')) return;
+function cargarPreguntaDeIa() {
     try {
-        const pregunta = await pedirDatos(`/api/preguntas/${id}`);
-        tituloLaboratorio.textContent = `Laboratorio · ${pregunta.tema}`;
-        document.title = `Laboratorio · ${pregunta.tema} - VectorLab`;
+        const pregunta = JSON.parse(sessionStorage.getItem('vectorlab-ia'));
+        tituloLaboratorio.textContent = 'Laboratorio · Resuelto con IA';
+        document.title = 'Laboratorio · Resuelto con IA - VectorLab';
         cargarEscena(pregunta.escena);
         prepararPasos(pregunta.pasos);
     } catch (error) {
-        console.error('No se pudo cargar la pregunta:', error);
+        console.error('No se pudo cargar la solución de la IA:', error);
     }
 }
 
-/* ---------- Copiar la figura (para preparar una pregunta nueva) ---------- */
-
-function piezaParaExportar(p) {
-    const datos = { tipo: p.tipo, x: p.x, y: p.y };
-    if (p.rotacion) datos.rotacion = p.rotacion;
-    if (p.valor !== null) datos.valor = Number(p.valor.toFixed(4));
-    if (p.texto !== null) datos.texto = p.texto;
-    if (p.largo !== null) datos.largo = p.largo;
-    if (p.angulo !== null) datos.angulo = p.angulo;
-    if (p.espejo) datos.espejo = true;
-    if (p.ref) datos.ref = p.ref;
-    return datos;
-}
-
-const listaJson = (lista) => `[\n${lista.map((elemento) => `        ${JSON.stringify(elemento)}`).join(',\n')}\n    ]`;
-
-// Una pieza (o un objeto de geometría) por línea, lista para pegar en bd/04_escenas.sql o bd/05_geometria.sql
-function escenaComoJson() {
-    const partes = [`    "unidad": "${unidadActual}"`, `    "piezas": ${listaJson(piezas.map(piezaParaExportar))}`];
-    const geometriaActual = geometriaParaExportar();
-    if (geometriaActual) {
-        partes.push(
-            `    "escala": ${geometriaActual.escala}`,
-            `    "unidadLargo": ${JSON.stringify(geometriaActual.unidadLargo)}`,
-            `    "objetos": ${listaJson(geometriaActual.objetos)}`
-        );
-    }
-    return `{\n${partes.join(',\n')}\n}`;
-}
-
-async function copiarEscena() {
-    const textoOriginal = botonCopiarEscena.textContent;
+async function cargarDemo() {
     try {
-        await navigator.clipboard.writeText(escenaComoJson());
-        botonCopiarEscena.textContent = '✓ Copiada';
+        const respuesta = await fetch(RUTA_DEMO);
+        if (!respuesta.ok) throw new Error(`HTTP ${respuesta.status}`);
+        const { escena, pasos } = await respuesta.json();
+        tituloLaboratorio.textContent = 'Laboratorio · Equilibrio y palancas';
+        cargarEscena(escena);
+        prepararPasos(pasos);
     } catch (error) {
-        console.error('No se pudo copiar la escena:', error);
-        botonCopiarEscena.textContent = 'No se pudo copiar';
+        console.error('No se pudo cargar la demo:', error);
     }
-    setTimeout(() => { botonCopiarEscena.textContent = textoOriginal; }, DURACION_AVISO_MS);
 }
 
 /* ---------- Lo que la solución paso a paso necesita de esta figura (ver solucion-pasos.js) ---------- */
@@ -167,6 +136,9 @@ const figuraParaPasos = {
     mostrar: mostrarObjetos
 };
 
-botonCopiarEscena.addEventListener('click', copiarEscena);
 // Se espera a que carguen todos los scripts (los pasos están en solucion-pasos.js, que va después)
-document.addEventListener('DOMContentLoaded', cargarPreguntaDeLaUrl);
+document.addEventListener('DOMContentLoaded', () => {
+    const fuente = parametrosUrl.get('fuente');
+    if (fuente === 'ia') cargarPreguntaDeIa();
+    if (fuente === 'demo') cargarDemo();
+});

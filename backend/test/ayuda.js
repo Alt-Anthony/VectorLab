@@ -1,4 +1,4 @@
-// Ayudas que comparten las pruebas: cargar en Node los scripts del navegador y leer las figuras guardadas en SQL.
+// Ayudas que comparten las pruebas: cargar en Node los scripts del navegador.
 
 const fs = require('fs');
 const path = require('path');
@@ -14,20 +14,6 @@ function cargarScripts(archivos, nombres, globalesExtra = {}) {
         vm.runInContext(fs.readFileSync(path.join(RAIZ, archivo), 'utf8'), contexto, { filename: archivo });
     });
     return vm.runInContext(`({ ${nombres.join(', ')} })`, contexto);
-}
-
-// Figuras y pasos de un archivo bd/*.sql:
-//   UPDATE preguntas SET escena = '{...}'::jsonb, pasos = '[...]'::jsonb WHERE codigo_banco = N;
-// En SQL un apóstrofo se escribe doble ('') y aquí se vuelve a uno solo.
-function leerEscenas(archivoSql) {
-    const sql = fs.readFileSync(path.join(RAIZ, archivoSql), 'utf8');
-    const patron = /escena = '([\s\S]*?)'::jsonb,\s*pasos = '([\s\S]*?)'::jsonb\s*WHERE codigo_banco = (\d+)/g;
-    const desdeSql = (texto) => JSON.parse(texto.replaceAll("''", "'"));
-    return [...sql.matchAll(patron)].map(([, escena, pasos, codigo]) => ({
-        codigo: Number(codigo),
-        escena: desdeSql(escena),
-        pasos: desdeSql(pasos)
-    }));
 }
 
 // El laboratorio de física completo, con Matter.js, y una forma de avanzar la simulación cuadro a cuadro
@@ -55,4 +41,4 @@ function cargarFisica() {
     return { ...globales, avanzar };
 }
 
-module.exports = { RAIZ, cargarScripts, leerEscenas, cargarFisica };
+module.exports = { RAIZ, cargarScripts, cargarFisica };

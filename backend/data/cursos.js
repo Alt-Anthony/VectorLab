@@ -5,7 +5,11 @@ exports.listarCursos = async () => {
     const res = await pool.query(
         `SELECT c.clave, c.nombre,
                 COUNT(DISTINCT p.tema_id)::int AS total_temas,
-                COUNT(p.id)::int AS total_preguntas
+                COUNT(p.id)::int AS total_preguntas,
+                (SELECT COALESCE(json_agg(i.imagen ORDER BY i.imagen), '[]')
+                 FROM (SELECT MIN(q.imagen) AS imagen FROM preguntas q
+                       WHERE q.curso_id = c.id AND q.imagen IS NOT NULL
+                       GROUP BY q.tema_id) i) AS imagenes
          FROM cursos c
          LEFT JOIN preguntas p ON p.curso_id = c.id
          GROUP BY c.id
@@ -40,34 +44,10 @@ exports.listarTemasDeCurso = async (cursoId) => {
     return res.rows;
 };
 
-// Una pregunta con su curso, tema, número dentro del tema, escena y alternativas
-exports.buscarPregunta = async (id) => {
-    const res = await pool.query(
-        `SELECT p.id, p.enunciado, p.imagen, p.fuente, p.resolucion, p.escena, p.pasos,
-                c.nombre AS curso, t.nombre AS tema,
-                (SELECT COUNT(*)::int FROM preguntas q
-                 WHERE q.curso_id = p.curso_id AND q.tema_id = p.tema_id AND q.id <= p.id) AS numero
-         FROM preguntas p
-         JOIN cursos c ON c.id = p.curso_id
-         JOIN temas t ON t.id = p.tema_id
-         WHERE p.id = $1`,
-        [id]
-    );
-    const pregunta = res.rows[0];
-    if (!pregunta) return null;
-
-    const alternativas = await pool.query(
-        'SELECT letra, texto, es_correcta FROM alternativas WHERE pregunta_id = $1 ORDER BY letra',
-        [id]
-    );
-    return { ...pregunta, alternativas: alternativas.rows };
-};
-
 // Preguntas de un curso y tema, cada una con sus alternativas
 exports.listarPreguntas = async (cursoId, temaId) => {
     const preguntas = await pool.query(
-        `SELECT id, codigo_banco, enunciado, imagen, fuente, resolucion,
-                (escena IS NOT NULL) AS tiene_solucion
+        `SELECT id, codigo_banco, enunciado, imagen, fuente, resolucion
          FROM preguntas
          WHERE curso_id = $1 AND tema_id = $2
          ORDER BY id`,
