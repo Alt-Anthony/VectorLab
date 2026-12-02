@@ -7,9 +7,9 @@ El objetivo principal no será simplemente proporcionar respuestas correctas, si
 
 | Equipo | Rol | Porcentaje |
 | :--- | :--- | :---: |
-| Anthony Moises Condori Choccata | Desarrolladores | 100% |
-| Maria Quispe Sinticala  | Desarrolladores | 100% |
-|Mark Hancco Vargas | Desarrolladores | 100% |
+| Anthony Moises Condori Choccata | Desarrolladores | 33% |
+| Maria Quispe Sinticala  | Desarrolladores | 33% |
+|Mark Hancco Vargas | Desarrolladores | 34% |
 | | **Total** | **100%** |
 
 | Entregables | URL |
