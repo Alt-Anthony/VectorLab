@@ -14,19 +14,21 @@ exports.listarConversaciones = async (usuarioId) => {
     return res.rows;
 };
 
-exports.crearConversacion = async ({ usuarioId, titulo, solucion, imagen, tipoImagen }) => {
+const COLUMNAS = 'id, titulo, solucion, consulta, imagen IS NOT NULL AS tiene_imagen, fecha_actualizacion';
+
+exports.crearConversacion = async ({ usuarioId, titulo, solucion, consulta, imagen, tipoImagen }) => {
     const res = await pool.query(
-        `INSERT INTO conversaciones_ia (usuario_id, titulo, solucion, imagen, tipo_imagen)
-         VALUES ($1, $2, $3, $4, $5)
-         RETURNING id, titulo, solucion, fecha_actualizacion`,
-        [usuarioId, titulo, JSON.stringify(solucion), imagen, tipoImagen]
+        `INSERT INTO conversaciones_ia (usuario_id, titulo, solucion, consulta, imagen, tipo_imagen)
+         VALUES ($1, $2, $3, $4, $5, $6)
+         RETURNING ${COLUMNAS}`,
+        [usuarioId, titulo, JSON.stringify(solucion), consulta, imagen, tipoImagen]
     );
     return { ...res.rows[0], mensajes: [] };
 };
 
 exports.buscarConversacion = async (id, usuarioId) => {
     const res = await pool.query(
-        'SELECT id, titulo, solucion, fecha_actualizacion FROM conversaciones_ia WHERE id = $1 AND usuario_id = $2',
+        `SELECT ${COLUMNAS} FROM conversaciones_ia WHERE id = $1 AND usuario_id = $2`,
         [id, usuarioId]
     );
     if (!res.rows[0]) return null;

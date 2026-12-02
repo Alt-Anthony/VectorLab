@@ -1,15 +1,24 @@
 const MAXIMO_HISTORIAL = 10;
-const MAXIMO_PREGUNTA = 500;
+const MAXIMO_TEXTO = 1000;
+
+const limpiar = (valor) => (typeof valor === 'string' ? valor.replace(/\0/g, '').trim() : '');
 
 const describirPaso = (paso, indice) => {
     const formulas = Array.isArray(paso.formulas) && paso.formulas.length > 0 ? `\n   Fórmulas: ${paso.formulas.join(' ; ')}` : '';
     return `Paso ${indice + 1}: ${paso.titulo}\n   ${paso.explicacion || ''}${formulas}`;
 };
 
+function validarEnunciado(cuerpo) {
+    const texto = limpiar(cuerpo?.texto);
+    if (!texto) return { error: 'Escribe el enunciado o tu duda' };
+    if (texto.length > MAXIMO_TEXTO) return { error: `El texto no puede pasar de ${MAXIMO_TEXTO} caracteres` };
+    return { texto };
+}
+
 function validarConsulta(cuerpo, solucion) {
-    const pregunta = typeof cuerpo?.pregunta === 'string' ? cuerpo.pregunta.replace(/\0/g, '').trim() : '';
+    const pregunta = limpiar(cuerpo?.pregunta);
     if (!pregunta) return { error: 'Escribe tu duda' };
-    if (pregunta.length > MAXIMO_PREGUNTA) return { error: `La duda no puede pasar de ${MAXIMO_PREGUNTA} caracteres` };
+    if (pregunta.length > MAXIMO_TEXTO) return { error: `La duda no puede pasar de ${MAXIMO_TEXTO} caracteres` };
     const total = Array.isArray(solucion?.pasos) ? solucion.pasos.length : 0;
     const paso = Number.isInteger(cuerpo.paso) && cuerpo.paso >= 0 && cuerpo.paso < total ? cuerpo.paso : null;
     return { pregunta, paso };
@@ -49,4 +58,4 @@ CÓMO RESPONDER
 - Si la duda no tiene que ver con esta pregunta, dilo en una línea y vuelve al tema.`;
 }
 
-module.exports = { armarConsulta, validarConsulta };
+module.exports = { armarConsulta, validarConsulta, validarEnunciado };

@@ -41,7 +41,7 @@ test('solo acepta imágenes PNG, JPG o WEBP de hasta 4 MB', () => {
     assert.equal(validarImagen('image/webp', Buffer.from('imagen')), null);
 });
 
-const { armarConsulta, validarConsulta } = require('../ia/tutor');
+const { armarConsulta, validarConsulta, validarEnunciado } = require('../ia/tutor');
 
 const SOLUCION = {
     enunciado: 'Halla la tensión T',
@@ -76,6 +76,13 @@ test('valida la duda y el paso antes de preguntarle a la IA', () => {
     assert.deepEqual(validarConsulta({ pregunta: 'hola', paso: 7 }, SOLUCION), { pregunta: 'hola', paso: null });
     assert.deepEqual(validarConsulta({ pregunta: 'hola', paso: '1' }, SOLUCION), { pregunta: 'hola', paso: null });
     assert.equal(validarConsulta({ pregunta: '   ' }, SOLUCION).error, 'Escribe tu duda');
-    assert.equal(validarConsulta({ pregunta: 'x'.repeat(501) }, SOLUCION).error, 'La duda no puede pasar de 500 caracteres');
+    assert.equal(validarConsulta({ pregunta: 'x'.repeat(1001) }, SOLUCION).error, 'La duda no puede pasar de 1000 caracteres');
     assert.equal(validarConsulta(null, SOLUCION).error, 'Escribe tu duda');
+});
+
+test('valida el enunciado escrito antes de resolverlo', () => {
+    assert.deepEqual(validarEnunciado({ texto: '  Un bloque de 2 kg cae.\0  ' }), { texto: 'Un bloque de 2 kg cae.' });
+    assert.equal(validarEnunciado({ texto: '   ' }).error, 'Escribe el enunciado o tu duda');
+    assert.equal(validarEnunciado({ texto: 'x'.repeat(1001) }).error, 'El texto no puede pasar de 1000 caracteres');
+    assert.equal(validarEnunciado(undefined).error, 'Escribe el enunciado o tu duda');
 });

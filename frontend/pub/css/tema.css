@@ -603,6 +603,38 @@ th {
   height: 16px;
 }
 
+.tutor-escribir {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  padding: 10px 10px 10px 16px;
+  border: 1px solid var(--borde);
+  border-radius: 16px;
+  background: var(--superficie);
+  transition: border-color 0.2s;
+}
+
+.tutor-escribir:focus-within {
+  border-color: var(--acento);
+}
+
+.tutor-escribir textarea {
+  flex: 1;
+  min-height: 44px;
+  padding: 4px 0;
+  border: none;
+  outline: none;
+  background: none;
+  color: var(--texto);
+  font: inherit;
+  font-size: 15px;
+  resize: none;
+}
+
+.tutor-escribir .tutor-zona-boton {
+  padding: 10px 12px;
+}
+
 .tutor-estado {
   margin: 0;
   color: var(--error);

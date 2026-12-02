@@ -44,6 +44,12 @@
                         </button>
                     </div>
                 </div>
+                <form id="formTexto" class="tutor-escribir">
+                    <textarea id="textoTutor" rows="2" maxlength="1000" placeholder="O escribe aquí el enunciado o tu duda…" aria-label="Enunciado o duda"></textarea>
+                    <button id="enviarTexto" class="tutor-zona-boton" type="submit" aria-label="Enviar" disabled>
+                        <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                    </button>
+                </form>
                 <p id="tutorEstado" class="tutor-estado" aria-live="polite"></p>
                 <div id="bloqueRecientes" class="tutor-recientes" hidden>
                     <div class="tutor-recientes-cabecera">

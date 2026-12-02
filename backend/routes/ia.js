@@ -1,11 +1,11 @@
 const express = require('express');
 const { verificarSesion } = require('../middlewares/authMiddleware');
-const { resolverImagen, responderPregunta, validarImagen } = require('../ia/gemini');
-const { validarConsulta } = require('../ia/tutor');
+const { resolverImagen, resolverTexto, responderPregunta, validarImagen } = require('../ia/gemini');
+const { validarConsulta, validarEnunciado } = require('../ia/tutor');
 const conversaciones = require('../data/conversaciones');
 
 const router = express.Router();
-const LIMITE_POR_HORA = { imagen: 10, pregunta: 40 };
+const LIMITE_POR_HORA = { nueva: 10, pregunta: 40 };
 const HORA_MS = 60 * 60 * 1000;
 const LARGO_TITULO = 120;
 const ID_VALIDO = /^[1-9]\d{0,8}$/;
@@ -23,12 +23,19 @@ function dentroDelLimite(tipo, usuarioId) {
 }
 
 const usuarioDe = (req) => req.session.usuario.id;
-const tituloDe = (solucion) => (solucion.enunciado || 'Pregunta sin enunciado').replace(/\s+/g, ' ').slice(0, LARGO_TITULO);
+const tituloDe = (solucion, texto) => (solucion.enunciado || texto || 'Pregunta sin enunciado').replace(/\s+/g, ' ').slice(0, LARGO_TITULO);
 const falla = (res, estado, message) => res.status(estado).json({ status: 'fail', message });
 
 function exigirClave(req, res, next) {
     if (!process.env.GEMINI_API_KEY) return falla(res, 503, 'Falta configurar GEMINI_API_KEY');
     next();
+}
+
+function leerPreguntaNueva(req) {
+    const tipo = req.headers['content-type']?.split(';')[0];
+    if (!tipo?.startsWith('image/')) return validarEnunciado(req.body);
+    const error = validarImagen(tipo, req.body);
+    return error ? { error } : { imagen: req.body, tipoImagen: tipo };
 }
 
 function exigirId(req, res, next) {
@@ -43,23 +50,23 @@ router.get('/conversaciones', async (req, res) => {
 });
 
 router.post('/conversaciones', exigirClave, express.raw({ type: TIPOS_IMAGEN, limit: '4mb' }), async (req, res) => {
-    const tipo = req.headers['content-type']?.split(';')[0];
-    const error = validarImagen(tipo, req.body);
-    if (error) return falla(res, 400, error);
-    if (!dentroDelLimite('imagen', usuarioDe(req))) return falla(res, 429, `Llegaste al límite de ${LIMITE_POR_HORA.imagen} imágenes por hora`);
+    const pedido = leerPreguntaNueva(req);
+    if (pedido.error) return falla(res, 400, pedido.error);
+    if (!dentroDelLimite('nueva', usuarioDe(req))) return falla(res, 429, `Llegaste al límite de ${LIMITE_POR_HORA.nueva} preguntas nuevas por hora`);
     let solucion;
     try {
-        solucion = await resolverImagen(req.body, tipo);
+        solucion = pedido.imagen ? await resolverImagen(pedido.imagen, pedido.tipoImagen) : await resolverTexto(pedido.texto);
     } catch (fallo) {
         console.error('Error al resolver con IA:', fallo);
-        return falla(res, 502, 'La IA no pudo resolver la imagen. Prueba otra vez o con una foto más clara.');
+        return falla(res, 502, 'La IA no pudo resolver la pregunta. Prueba otra vez o con más detalle.');
     }
     const conversacion = await conversaciones.crearConversacion({
         usuarioId: usuarioDe(req),
-        titulo: tituloDe(solucion),
+        titulo: tituloDe(solucion, pedido.texto),
         solucion,
-        imagen: req.body,
-        tipoImagen: tipo
+        consulta: pedido.texto || null,
+        imagen: pedido.imagen || null,
+        tipoImagen: pedido.tipoImagen || null
     });
     res.status(201).json({ status: 'success', data: conversacion });
 });
@@ -72,7 +79,7 @@ router.get('/conversaciones/:id', exigirId, async (req, res) => {
 
 router.get('/conversaciones/:id/imagen', exigirId, async (req, res) => {
     const imagen = await conversaciones.buscarImagen(Number(req.params.id), usuarioDe(req));
-    if (!imagen) return falla(res, 404, 'Imagen no encontrada');
+    if (!imagen?.imagen) return falla(res, 404, 'Imagen no encontrada');
     res.set('Cache-Control', 'private, max-age=86400').type(imagen.tipo_imagen).send(imagen.imagen);
 });
 

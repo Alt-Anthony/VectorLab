@@ -55,8 +55,11 @@ function validarImagenIa(archivo) {
 const resolverImagenConIa = (archivo) =>
     pedirDatos('/api/ia/conversaciones', { method: 'POST', headers: { 'Content-Type': archivo.type }, body: archivo });
 
+const resolverTextoConIa = (texto) =>
+    pedirDatos('/api/ia/conversaciones', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ texto }) });
+
 const ALMACEN_PENDIENTE = 'pendientes';
-const CLAVE_PENDIENTE = 'imagen';
+const CLAVE_PENDIENTE = 'pregunta';
 
 function abrirAlmacenPendiente() {
     return new Promise((resolver, rechazar) => {
@@ -83,9 +86,9 @@ async function usarAlmacenPendiente(accion) {
     });
 }
 
-const guardarImagenPendiente = (archivo) => usarAlmacenPendiente((almacen) => almacen.put(archivo, CLAVE_PENDIENTE));
+const guardarPendiente = (pregunta) => usarAlmacenPendiente((almacen) => almacen.put(pregunta, CLAVE_PENDIENTE));
 
-const tomarImagenPendiente = () => usarAlmacenPendiente((almacen) => {
+const tomarPendiente = () => usarAlmacenPendiente((almacen) => {
     const pedido = almacen.get(CLAVE_PENDIENTE);
     almacen.delete(CLAVE_PENDIENTE);
     return pedido;

@@ -10,6 +10,9 @@
     const vista = document.getElementById('vistaTutor');
     const nombre = document.getElementById('nombreTutor');
     const botonEnviar = document.getElementById('enviarTutor');
+    const formTexto = document.getElementById('formTexto');
+    const textoTutor = document.getElementById('textoTutor');
+    const botonTexto = document.getElementById('enviarTexto');
     let elegida = null;
 
     function elegir(archivo) {
@@ -26,17 +29,20 @@
         botonEnviar.focus();
     }
 
-    async function enviar() {
-        if (!elegida) return;
-        botonEnviar.disabled = true;
+    async function irAlChat(pregunta, boton) {
+        boton.disabled = true;
         try {
-            await guardarImagenPendiente(elegida);
+            await guardarPendiente(pregunta);
             window.location.href = '/resolver?nueva=1';
         } catch (error) {
-            botonEnviar.disabled = false;
-            estado.textContent = 'No se pudo preparar la imagen. Intenta de nuevo.';
+            boton.disabled = false;
+            estado.textContent = 'No se pudo preparar tu pregunta. Intenta de nuevo.';
         }
     }
+
+    const actualizarBotonTexto = () => {
+        botonTexto.disabled = !textoTutor.value.trim();
+    };
 
     async function cargarRecientes() {
         const conversaciones = await pedirDatos('/api/ia/conversaciones').catch(() => []);
@@ -59,7 +65,20 @@
         elegir(entrada.files[0]);
         entrada.value = '';
     });
-    botonEnviar.addEventListener('click', enviar);
+    botonEnviar.addEventListener('click', () => {
+        if (elegida) irAlChat(elegida, botonEnviar);
+    });
+    formTexto.addEventListener('submit', (evento) => {
+        evento.preventDefault();
+        const pregunta = textoTutor.value.trim();
+        if (pregunta) irAlChat(pregunta, botonTexto);
+    });
+    textoTutor.addEventListener('input', actualizarBotonTexto);
+    textoTutor.addEventListener('keydown', (evento) => {
+        if (evento.key !== 'Enter' || evento.shiftKey) return;
+        evento.preventDefault();
+        formTexto.requestSubmit();
+    });
     zona.addEventListener('dragover', (evento) => {
         evento.preventDefault();
         zona.classList.add('encima');
@@ -76,6 +95,7 @@
     });
     window.addEventListener('pageshow', () => {
         botonEnviar.disabled = false;
+        actualizarBotonTexto();
     });
 
     saludar();

@@ -84,14 +84,17 @@ async function generar(modelos, partes, generationConfig) {
     throw new Error('Todos los modelos de Gemini están ocupados');
 }
 
-async function resolverImagen(imagen, tipo) {
+async function resolver(pregunta) {
     const salida = await generar(
         listaDeModelos(process.env.GEMINI_MODEL, MODELOS_SOLUCION),
-        [{ text: instrucciones }, { inline_data: { mime_type: tipo, data: imagen.toString('base64') } }],
+        [{ text: instrucciones }, pregunta],
         { responseMimeType: 'application/json', temperature: 0.2 }
     );
     return normalizarResultado(JSON.parse(salida.replace(/^```(?:json)?\s*|\s*```$/g, '').replace(/\\u0000/g, '')));
 }
+
+const resolverImagen = (imagen, tipo) => resolver({ inline_data: { mime_type: tipo, data: imagen.toString('base64') } });
+const resolverTexto = (enunciado) => resolver({ text: `PREGUNTA ESCRITA POR EL ESTUDIANTE:\n${enunciado}` });
 
 async function responderPregunta(consulta) {
     const salida = await generar(listaDeModelos(process.env.GEMINI_MODEL_CHAT, MODELOS_CHAT), [{ text: armarConsulta(consulta) }], { temperature: 0.4 });
@@ -100,4 +103,4 @@ async function responderPregunta(consulta) {
     return respuesta;
 }
 
-module.exports = { resolverImagen, responderPregunta, normalizarResultado, validarImagen };
+module.exports = { resolverImagen, resolverTexto, responderPregunta, normalizarResultado, validarImagen };

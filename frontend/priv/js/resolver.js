@@ -54,9 +54,9 @@ function mostrarBienvenida() {
     icono.innerHTML = ICONO_IMAGEN;
     zona.append(
         icono,
-        crearElemento('h2', '', 'Sube la foto de una pregunta'),
-        crearElemento('p', '', 'La resuelvo paso a paso, la dibujo en el laboratorio y después puedes preguntarme lo que no entiendas de cada paso.'),
-        crearElemento('span', 'chat-bienvenida-pista', 'Haz clic, arrastra o pega una imagen · PNG, JPG o WEBP')
+        crearElemento('h2', '', 'Sube una foto o escribe tu pregunta'),
+        crearElemento('p', '', 'Resuelvo ejercicios paso a paso y los dibujo en el laboratorio. También puedes preguntarme una duda general.'),
+        crearElemento('span', 'chat-bienvenida-pista', 'Haz clic, arrastra o pega una imagen, o escribe abajo')
     );
     mensajes.replaceChildren(zona);
 }
@@ -163,16 +163,16 @@ function crearSugerencia(sugerencia) {
 
 function textoDeAyuda() {
     if (adjunta) return 'Presiona enviar para resolver esta pregunta';
-    if (!conversacion) return 'Adjunta la foto de una pregunta para empezar';
+    if (!conversacion) return 'Escribe un enunciado o una duda, o adjunta una foto';
     return pasoActual >= 0 ? `Pregunta sobre el paso ${pasoActual + 1}…` : 'Pregunta lo que no entiendas…';
 }
 
 function actualizarComposer() {
-    const listo = Boolean(conversacion) && !ocupado && !adjunta;
-    texto.disabled = !conversacion || Boolean(adjunta);
+    const conDudas = Boolean(conversacion) && !ocupado && !adjunta;
+    texto.disabled = Boolean(adjunta);
     texto.placeholder = textoDeAyuda();
-    botonEnviar.disabled = ocupado || (!adjunta && (!listo || !texto.value.trim()));
-    sugerencias.replaceChildren(...(listo ? SUGERENCIAS.map(crearSugerencia) : []));
+    botonEnviar.disabled = ocupado || (!adjunta && !texto.value.trim());
+    sugerencias.replaceChildren(...(conDudas ? SUGERENCIAS.map(crearSugerencia) : []));
 }
 
 function quitarAdjunto() {
@@ -197,21 +197,29 @@ function adjuntar(archivo) {
 }
 
 function enviar() {
-    if (!adjunta) return enviarPregunta(texto.value);
-    const archivo = adjunta;
-    quitarAdjunto();
-    subirImagen(archivo);
+    if (adjunta) {
+        const archivo = adjunta;
+        quitarAdjunto();
+        return subirImagen(archivo);
+    }
+    if (conversacion) return enviarPregunta(texto.value);
+    resolverTexto(texto.value);
 }
 
 const marcarActiva = () =>
     lista.querySelectorAll('.chat-item').forEach((fila) => fila.classList.toggle('activa', Number(fila.dataset.id) === conversacion?.id));
 
-function mostrarConversacion() {
+function crearPreguntaEnviada() {
+    if (!conversacion.tiene_imagen) return textoConFormulas(conversacion.consulta || conversacion.titulo);
     const imagen = crearElemento('img', 'chat-imagen');
     imagen.src = `/api/ia/conversaciones/${conversacion.id}/imagen`;
     imagen.alt = 'Pregunta enviada';
+    return imagen;
+}
+
+function mostrarConversacion() {
     mensajes.replaceChildren();
-    burbuja('usuario', imagen);
+    burbuja('usuario', crearPreguntaEnviada());
     burbuja('ia', crearSolucion(conversacion.solucion));
     pasoActual = -1;
     mostrarPaso();
@@ -291,26 +299,19 @@ async function cargarHistorial() {
     }
 }
 
-async function subirImagen(archivo) {
-    if (ocupado || !archivo) return;
-    const error = validarImagenIa(archivo);
-    if (error) return mostrarFalla(error);
+async function empezarConversacion(pregunta, pedir) {
     ocupado = true;
     solicitud += 1;
     conversacion = null;
     actualizarComposer();
     mostrarLaboratorio(null);
-    const vista = crearElemento('img', 'chat-imagen');
-    vista.src = URL.createObjectURL(archivo);
-    vista.alt = 'Pregunta enviada';
     mensajes.replaceChildren();
-    burbuja('usuario', vista);
-    const espera = escribiendo('Leyendo la pregunta y armando la figura… puede tardar hasta un minuto.');
+    burbuja('usuario', pregunta);
+    const espera = escribiendo('Resolviendo la pregunta y armando la figura… puede tardar hasta un minuto.');
     try {
-        conversacion = await resolverImagenConIa(archivo);
+        conversacion = await pedir();
         ocupado = false;
         history.pushState(null, '', `?c=${conversacion.id}`);
-        URL.revokeObjectURL(vista.src);
         mostrarConversacion();
         cargarHistorial();
     } catch (fallo) {
@@ -319,6 +320,25 @@ async function subirImagen(archivo) {
         mostrarFalla(fallo.message);
         actualizarComposer();
     }
+}
+
+function subirImagen(archivo) {
+    if (ocupado || !archivo) return;
+    const error = validarImagenIa(archivo);
+    if (error) return mostrarFalla(error);
+    const vista = crearElemento('img', 'chat-imagen');
+    vista.src = URL.createObjectURL(archivo);
+    vista.alt = 'Pregunta enviada';
+    vista.addEventListener('load', () => URL.revokeObjectURL(vista.src), { once: true });
+    empezarConversacion(vista, () => resolverImagenConIa(archivo));
+}
+
+function resolverTexto(enunciado) {
+    const limpio = enunciado.trim();
+    if (ocupado || !limpio) return;
+    texto.value = '';
+    ajustarAltura();
+    empezarConversacion(textoConFormulas(limpio), () => resolverTextoConIa(limpio));
 }
 
 async function enviarPregunta(pregunta) {
@@ -365,10 +385,11 @@ async function abrirSegunUrl() {
     if (!parametros.has('nueva')) return;
     history.replaceState(null, '', window.location.pathname);
     try {
-        const archivo = await tomarImagenPendiente();
-        if (archivo) subirImagen(archivo);
+        const pendiente = await tomarPendiente();
+        if (typeof pendiente === 'string') resolverTexto(pendiente);
+        else if (pendiente) subirImagen(pendiente);
     } catch (error) {
-        mostrarFalla('No se pudo leer la imagen. Vuelve a adjuntarla.');
+        mostrarFalla('No se pudo leer lo que enviaste. Vuelve a intentarlo.');
     }
 }
 
