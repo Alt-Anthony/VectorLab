@@ -14,9 +14,9 @@ El objetivo principal no será simplemente proporcionar respuestas correctas, si
 
 | Entregables | URL |
 | :--- | :--- |
-| Repositorio | https://github.com/Alt-Anthony/VectorLab.git |
+| Despliegue |(https://vectorlab-rq6x.onrender.com/) |
 | **Informes**[^1] | |
-|lab07 |https://drive.google.com/file/d/1qutqSLW_S-WKBHDUYBBYiWIqUYEYsgig/view?usp=sharing|
+|Drive |(https://drive.google.com/drive/folders/1BrEoBdWFqoWk3aOLWGFIJcoq1tg-aXyH)|
 
 
 
@@ -49,36 +49,114 @@ El objetivo principal no será simplemente proporcionar respuestas correctas, si
 # Estructura del proyecto
 ```bash
 VectorLab/
-├── backend/
-│   ├── config/
-│   │   └── db.js                 # Conexión y pool de PostgreSQL
-│   ├── controllers/              # Lógica de negocio
-│   │   ├── adminController.js    # Administración de estudiantes
-│   │   └── authController.js     # Autenticación y registro
-│   ├── middlewares/              # Interceptores de seguridad
-│   │   └── authMiddleware.js     # Verificación de sesión y roles
-│   ├── models/                   # Persistencia y consultas SQL
-│   │   └── users.js              # Consultas a la tabla usuarios
-│   ├── routes/                   # Enrutadores Express.js
-│   │   ├── auth.js               # Rutas públicas (/api/auth)
-│   │   ├── estudiantes.js        # Rutas de administración (/api/estudiantes)
-│   │   └── perfil.js             # Rutas protegidas (/api/perfil)
-│   ├── server.js                 # Servidor principal de Express
-│   ├── package.json              # Configuración y dependencias de Node.js
-│   └── .gitignore
-├── bd/                           # Scripts de la base de datos
-│   ├── 01_estudiantes.sql        # Script DDL de esquema inicial
-├── frontend/                     # Cliente Web
-│   ├── priv/                     # Vistas protegidas por sesión
-│   │   ├── perfil.html           # Interfaz de perfil
-│   │   └── estudiantes.html      # Interfaz de administración
-│   ├── pub/                      # Recursos de acceso público
+├── backend/                          # API REST y lógica del servidor (Node.js / Express)
+│   ├── controllers/                  # Controladores y lógica de negocio
+│   │   ├── adminController.js        # Administración de estudiantes
+│   │   ├── authController.js         # Autenticación y registro de usuarios
+│   │   ├── cursoController.js        # Gestión de cursos, temas y preguntas
+│   │   ├── estudianteController.js   # Operaciones e intentos del estudiante
+│   │   └── panelController.js        # Estadísticas y métricas del panel
+│   ├── data/                         # Capa de acceso a datos y consultas SQL
+│   │   ├── conversaciones.js         # Persistencia del historial de chat con IA
+│   │   ├── cursos.js                 # Consultas de cursos, temas y ejercicios
+│   │   ├── panelEstudiante.js        # Consultas de progreso y rendimiento
+│   │   └── users.js                  # Consultas de usuarios y roles
+│   ├── ia/                           # Módulo de Inteligencia Artificial (Tutor)
+│   │   ├── gemini.js                 # Integración con la API de Gemini
+│   │   ├── instrucciones.js          # Prompts y reglas pedagógicas del tutor
+│   │   └── tutor.js                  # Orquestador de respuestas y contexto
+│   ├── middlewares/                  # Interceptores de seguridad
+│   │   └── authMiddleware.js         # Verificación de sesión y permisos por rol
+│   ├── routes/                       # Enrutadores Express.js
+│   │   ├── auth.js                   # Rutas públicas de autenticación (/api/auth)
+│   │   ├── cursos.js                 # Rutas de cursos y resolución (/api/cursos)
+│   │   ├── estudiantes.js            # Rutas de administración (/api/estudiantes)
+│   │   ├── ia.js                     # Rutas del tutor virtual (/api/ia)
+│   │   ├── panelEstudiante.js        # Rutas del dashboard (/api/panel)
+│   │   └── perfil.js                 # Rutas protegidas de perfil (/api/perfil)
+│   ├── test/                         # Pruebas automatizadas y casos de validación
+│   │   ├── figuras/                  # Datos JSON de prueba para figuras
+│   │   │   └── angulos.json
+│   │   ├── ayuda.js                  # Utilidades auxiliares para tests
+│   │   ├── circuitos.test.js         # Pruebas del simulador de circuitos
+│   │   ├── dibujo-geometria.test.js  # Pruebas de renderizado geométrico
+│   │   ├── geometria.test.js         # Pruebas del motor de geometría
+│   │   ├── ia.test.js                # Pruebas de integración del tutor IA
+│   │   ├── laboratorio.test.js       # Pruebas del motor de física y laboratorio
+│   │   └── plantillas-geometria.test.js
+│   ├── db.js                         # Configuración y pool de conexión a PostgreSQL
+│   ├── server.js                     # Punto de entrada principal del servidor
+│   └── package.json                  # Dependencias y scripts de Node.js
+├── bd/                               # Scripts SQL de base de datos
+│   ├── 01_estudiantes.sql            # Esquema de usuarios y roles
+│   ├── 02_cursos_y_preguntas.sql     # Tablas de cursos, temas y banco de preguntas
+│   ├── 03_preguntas_datos.sql        # Poblado inicial de ejercicios y enunciados
+│   ├── 06_intentos.sql               # Registro de respuestas e intentos
+│   └── 07_conversaciones_ia.sql      # Tablas para sesiones y mensajes del tutor IA
+├── frontend/                         # Cliente Web (HTML, CSS, Vanilla JS)
+│   ├── priv/                         # Vistas y módulos protegidos por sesión
+│   │   ├── datos/                    # Configuraciones y escenas predefinidas
+│   │   │   └── demo-varilla.json
+│   │   ├── img/
+│   │   │   └── preguntas/            # Ilustraciones gráficas de los ejercicios (*.png)
 │   │   ├── js/
-│   │   │   └── auth.js           # Lógica cliente para autenticación
-│   ├── index.html                # Página principal de entrada
-├── informes/                     # Documentación y reportes del proyecto
-│   ├── IDWeb_lab07_avance_proyecto.pdf
-│   └── IDWeb_proyecto_informe_final.pdf
+│   │   │   ├── geometria/            # Motor interactivo de geometría y trigonometría
+│   │   │   │   ├── capa-geometria.js
+│   │   │   │   ├── dibujo-geometria.js
+│   │   │   │   ├── motor-geometria.js
+│   │   │   │   └── plantillas-geometria.js
+│   │   │   ├── laboratorio/          # Simulador interactivo de física y circuitos
+│   │   │   │   ├── cargar-figura.js
+│   │   │   │   ├── cargas.js
+│   │   │   │   ├── circuitos.js
+│   │   │   │   ├── cota.js
+│   │   │   │   ├── dibujo-circuitos.js
+│   │   │   │   ├── dibujo-piezas.js
+│   │   │   │   ├── editor-lienzo.js
+│   │   │   │   ├── efectos-simulacion.js
+│   │   │   │   ├── engranajes.js
+│   │   │   │   ├── mecanismos.js
+│   │   │   │   ├── motor-fisica.js
+│   │   │   │   ├── proyectiles.js
+│   │   │   │   └── solucion-pasos.js
+│   │   │   ├── api.js                # Cliente HTTP centralizado (fetch)
+│   │   │   ├── curso.js              # Vista detallada de un curso y sus temas
+│   │   │   ├── cursos.js             # Catálogo general de cursos
+│   │   │   ├── estudiantes.js        # Gestión administrativa de alumnos
+│   │   │   ├── inicio.js             # Lógica de pantalla principal privada
+│   │   │   ├── logout.js             # Cierre de sesión
+│   │   │   ├── menu-usuario.js       # Navegación y menú lateral/superior
+│   │   │   ├── panelEstudiante.js    # Gráficos y estadísticas del estudiante
+│   │   │   ├── perfil.js             # Edición de datos del perfil
+│   │   │   ├── resolver.js           # Interfaz de resolución y chat con tutor IA
+│   │   │   └── tema.js               # Visualización de teoría y lista de ejercicios
+│   │   └── pages/                    # Vistas HTML autenticadas
+│   │       ├── curso.html
+│   │       ├── dashboard.html
+│   │       ├── estudiantes.html
+│   │       ├── laboratorio.html
+│   │       ├── perfil.html
+│   │       ├── resolver.html
+│   │       └── tema.html
+│   └── pub/                          # Recursos y vistas de acceso público
+│       ├── css/                      # Hojas de estilo modulares
+│       │   ├── chat.css
+│       │   ├── comun.css
+│       │   ├── geometria.css
+│       │   ├── laboratorio.css
+│       │   ├── portada.css
+│       │   └── tema.css
+│       ├── img/                      # Recursos gráficos públicos, logos y portadas
+│       ├── js/
+│       │   ├── apariencia.js         # Control de tema visual (claro/oscuro)
+│       │   └── auth.js               # Lógica cliente para login y registro
+│       └── pages/                    # Páginas públicas de entrada
+│           ├── index.html
+│           ├── login.html
+│           └── registro.html
+├── informes/                         # Diagramas y documentación visual del proyecto
+│   ├── diagram.png
+│   └── image.png
 ├── .gitignore
 └── README.md
 ```
